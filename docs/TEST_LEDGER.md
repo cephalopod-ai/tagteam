@@ -83,7 +83,7 @@ failing GitHub `main` runs remain historical pre-repair evidence for AUD-001.
 - The test suite uses fake adapters and local fixtures. It validates host
   orchestration and persistence logic, not third-party vendor CLI stability.
 - The full audit's required negative and fault-injection scenarios are tracked
-  in [AUDIT_REPORT_2026-07-16.md](AUDIT_REPORT_2026-07-16.md), especially
+  in [AUDIT_REPORT_2026-07-16.md](archive/AUDIT_REPORT_2026-07-16.md), especially
   autostash restore conflict and mandatory artifact write failure. The repaired
   disconnect/drain and Steward config-budget scenarios are now covered.
 

@@ -20,6 +20,9 @@ Recommended read order for non-trivial changes:
 3. `README.md`
 4. Task-relevant docs, tests, and nearby implementation files
 
+`docs/archive/` holds historical records only. Exclude it from routine scans;
+read `docs/archive/LEDGER.md` first and open a named entry only for provenance.
+
 ## Core Rules
 
 1. Inspect existing code, tests, docs, and conventions before writing new code.
