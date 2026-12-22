@@ -52,10 +52,10 @@ func TestNewRootCommandHelpIncludesModeModelAndFlags(t *testing.T) {
 		"--reviewer",
 		"--scout",
 		"--no-scout-retrieval",
-		"tagteam --solo codex:gpt-5.6-terra",
-		"tagteam run -m codex:gpt-5.6-terra",
-		"tagteam --relay --scout agy:gemini-3.6-flash-medium",
-		"tagteam --mode adversarial -mc codex:gpt-5.6-terra -ma codex:gpt-6-sol",
+		"tagteam --solo codex:gpt-6.1-sol",
+		"tagteam run -m codex:gpt-6.1-sol",
+		"tagteam --relay --scout agy:gemini-4-carbon-medium",
+		"tagteam --mode adversarial -mc codex:gpt-6.1-sol -ma codex:gpt-6-sol",
 	}
 	for _, want := range checks {
 		if !strings.Contains(help, want) {

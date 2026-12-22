@@ -109,7 +109,7 @@ func TestCurrentRoutingTargetsPreserveRoleBudgets(t *testing.T) {
 		{"sonnet", "claude:claude-sonnet-5-5", 200000, []RoleSlot{SlotReviewer}},
 		{"gpt-sol", "codex:gpt-6-sol", 400000, []RoleSlot{SlotEditor, SlotReviewer}},
 		{"grok", "grok:grok-4.7", 256000, []RoleSlot{SlotEditor, SlotReviewer}},
-		{"gpt-terra", "codex:gpt-5.6-terra", 256000, []RoleSlot{SlotEditor, SlotReviewer}},
+		{"gpt-sol-61", "codex:gpt-6.1-sol", 256000, []RoleSlot{SlotEditor, SlotReviewer}},
 	} {
 		index := slices.IndexFunc(roster, func(card AgentCard) bool { return card.Key == tc.key })
 		if index < 0 {

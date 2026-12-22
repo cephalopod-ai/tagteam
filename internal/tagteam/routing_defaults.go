@@ -13,7 +13,7 @@ package tagteam
 func defaultAgentRosterConfig() map[string]AgentCardConfig {
 	return map[string]AgentCardConfig{
 		"fable": {
-			Target:        "claude:" + claudeFable51,
+			Target:        "claude:" + claudeFable52,
 			Family:        "anthropic",
 			Roles:         []string{"reviewer"},
 			ContextTokens: 1000000,
@@ -51,7 +51,7 @@ func defaultAgentRosterConfig() map[string]AgentCardConfig {
 				"reliability": "high", "cost": "medium",
 			},
 		},
-		"gpt-terra": {
+		"gpt-sol-61": {
 			Target:        defaultWorkerTarget,
 			Family:        "openai",
 			Roles:         []string{"editor", "reviewer"},
@@ -104,7 +104,7 @@ func defaultAgentRosterConfig() map[string]AgentCardConfig {
 			},
 		},
 		"gemini-scout": {
-			Target:        "agy:" + agyGemini38FlashMedium,
+			Target:        "agy:" + agyGeminiCarbonMedium,
 			Family:        "google",
 			Roles:         []string{"scout"},
 			ContextTokens: 1000000,
