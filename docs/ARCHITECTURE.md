@@ -26,7 +26,7 @@ orchestration logic lives in `internal/tagteam`; the TUI lives in `internal/tui`
 | App / run loop | `internal/tagteam/runner.go` | `App` type; `Run`, `Review`, `Fix`, `Doctor`; the round loop, role dispatch, env policy, artifact writing. |
 | Config resolution | `internal/tagteam/config.go` | Layered config (flags > shell env > `.env` overlay > repo `.tagteam.toml` > user config > defaults), profiles, `ResolveOptions`. |
 | Adapters | `internal/tagteam/adapters.go`, `internal/tagteam/adapters_part02.go` | Adapter interface + `codex`, `codex-oss`, `claude`, `agy`, `gosling`, `grok`, `openai-compatible`; `Registry`, command construction, capability sets. |
-| ACP adapter + transport | `internal/tagteam/adapters_mistral_acp.go`, `internal/tagteam/acp_stdio.go` | `mistral-acp` (Mistral's `vibe-acp` binary) as a `DirectAdapter`; a minimal newline-delimited JSON-RPC 2.0 client for the [Agent Client Protocol](https://agentclientprotocol.com), mirroring gosling's Rust ACP client and cuttlefish's `HermesRpc` transport rather than inventing new wire behavior. |
+| ACP adapter + transport | `internal/tagteam/adapters_mistral_acp.go`, `internal/acpwire/` | Tagteam owns the reviewer/scout session and permissions. The shared client handles newline-delimited JSON-RPC, response matching and Vibe decoding. |
 | Capability routing | `internal/tagteam/routing_types.go`, `routing_defaults.go`, `routing_config.go`, `routing_select.go`, `routing_probe.go`, `routing_apply.go`, `internal/cli/route.go` | Job taxonomy, agent capability cards, constrained selection with ranked fallbacks, opt-in availability probing, `ResolveOptions` wiring, and the `routing.json` decision artifact. |
 | Types | `internal/tagteam/types.go` | `Mode`, `Role`, `ReasonCode`, `RunOptions`, `FinalRun`, `RunState`, exit codes, JSON contracts. |
 | Artifact store | `internal/tagteam/artifact_store.go`, `durable_io.go` | Derives repository identity, maintains `.tagteam/repo.json`, migrates legacy state, and atomically persists external artifacts. |
@@ -130,14 +130,11 @@ rules are defined in [the replay contract](DETERMINISTIC_REPLAY.md).
 ## Dependency boundaries
 
 - `main` → `internal/cli` → `internal/tagteam`. No reverse dependency.
-- `internal/sharedcatalog` is a leaf: it imports nothing outside the standard
-  library and is imported by `internal/tagteam` only. Its two files are
-  vendored byte-identically from e3742526/control-hooks
-  (`shared/model-catalog`) and are the same copies Tribunal vendors, so the
-  three repositories share one roster of adapters and maintained model IDs.
-  Do not edit them here — change the canonical source, re-vendor with
-  `python -m tools.sync_shared_catalog --vendor <repo-root>`, and refresh
-  `SHA256SUMS`; a test fails the build when a vendored copy drifts.
+- `internal/sharedcatalog` and `internal/acpwire` use only the standard
+  library. The former embeds the roster and parses model lists. The latter
+  takes streams and callbacks from Tagteam. Both come from one control-hooks
+  release. See [the refresh procedure](../README.md#shared-go-release).
+
 - External: cobra/pflag (CLI), BurntSushi/toml (config), google/shlex (arg
   parsing). No network client except the `openai-compatible` HTTP adapter.
 - Vendor CLIs (`codex`, `claude`, `agy`, `gosling`) are invoked as subprocesses;
