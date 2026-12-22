@@ -5,11 +5,12 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
-	"io"
 	"os"
 	"strings"
 	"testing"
 	"time"
+
+	"github.com/cephalopod-ai/tagteam/internal/acpwire"
 )
 
 func TestRegistryIncludesMistralAcp(t *testing.T) {
@@ -93,12 +94,12 @@ func TestAcpMessageChunkText(t *testing.T) {
 	}
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
-			var update acpSessionUpdate
+			var update acpwire.SessionUpdate
 			if err := json.Unmarshal([]byte(tc.raw), &update); err != nil {
 				t.Fatalf("unmarshal: %v", err)
 			}
-			if got := acpMessageChunkText(update); got != tc.want {
-				t.Fatalf("acpMessageChunkText() = %q, want %q", got, tc.want)
+			if got := acpwire.MessageChunkText(update); got != tc.want {
+				t.Fatalf("acpwire.MessageChunkText() = %q, want %q", got, tc.want)
 			}
 		})
 	}
@@ -130,98 +131,6 @@ func TestSelectACPPermissionOutcomeCancelsWhenNoOptions(t *testing.T) {
 	}
 }
 
-// --- acpRPC transport tests --------------------------------------------
-
-func TestACPRPCCallMatchesResponseByID(t *testing.T) {
-	agentReader, clientWriter := io.Pipe()
-	clientReader, agentWriter := io.Pipe()
-	rpc := newACPRPC(clientWriter)
-	go func() { _ = rpc.serve(clientReader) }()
-
-	go func() {
-		reader := bufio.NewReader(agentReader)
-		line, err := reader.ReadString('\n')
-		if err != nil {
-			return
-		}
-		var req acpEnvelope
-		_ = json.Unmarshal([]byte(line), &req)
-		resp := acpEnvelope{JSONRPC: "2.0", ID: req.ID, Result: json.RawMessage(`{"ok":true}`)}
-		b, _ := json.Marshal(resp)
-		_, _ = agentWriter.Write(append(b, '\n'))
-	}()
-
-	result, err := rpc.call(context.Background(), "ping", map[string]any{"x": 1})
-	if err != nil {
-		t.Fatalf("call() error = %v", err)
-	}
-	if string(result) != `{"ok":true}` {
-		t.Fatalf("result = %s", result)
-	}
-}
-
-func TestACPRPCServeRejectsPendingCallOnEOF(t *testing.T) {
-	agentReader, clientWriter := io.Pipe()
-	clientReader, agentWriter := io.Pipe()
-	rpc := newACPRPC(clientWriter)
-	go func() { _ = rpc.serve(clientReader) }()
-	// The agent side never replies in this test, but something must still
-	// drain what the client writes or call()'s blocking Write on the
-	// unbuffered pipe would hang forever before it ever reaches its select.
-	go func() { _, _ = io.Copy(io.Discard, agentReader) }()
-
-	errCh := make(chan error, 1)
-	go func() {
-		_, err := rpc.call(context.Background(), "ping", nil)
-		errCh <- err
-	}()
-	// Give call() time to register itself as pending before the peer exits.
-	time.Sleep(20 * time.Millisecond)
-	_ = agentWriter.Close()
-
-	select {
-	case err := <-errCh:
-		if err == nil {
-			t.Fatal("expected an error when the peer's stream ends")
-		}
-	case <-time.After(2 * time.Second):
-		t.Fatal("call() did not return after peer EOF")
-	}
-}
-
-func TestACPRPCServerRequestDispatchesAndResponds(t *testing.T) {
-	agentReader, clientWriter := io.Pipe()
-	clientReader, agentWriter := io.Pipe()
-	rpc := newACPRPC(clientWriter)
-	var gotMethod string
-	rpc.onServerRequest = func(method string, params json.RawMessage) (any, error) {
-		gotMethod = method
-		return map[string]any{"outcome": map[string]any{"outcome": "selected", "optionId": "allow_once"}}, nil
-	}
-	go func() { _ = rpc.serve(clientReader) }()
-
-	id := int64(7)
-	req := acpEnvelope{JSONRPC: "2.0", ID: &id, Method: "session/request_permission", Params: json.RawMessage(`{}`)}
-	b, _ := json.Marshal(req)
-	go func() { _, _ = agentWriter.Write(append(b, '\n')) }()
-
-	reader := bufio.NewReader(agentReader)
-	line, err := reader.ReadString('\n')
-	if err != nil {
-		t.Fatalf("read response: %v", err)
-	}
-	var resp acpEnvelope
-	if err := json.Unmarshal([]byte(line), &resp); err != nil {
-		t.Fatalf("unmarshal response: %v", err)
-	}
-	if resp.ID == nil || *resp.ID != 7 {
-		t.Fatalf("response id = %#v", resp.ID)
-	}
-	if gotMethod != "session/request_permission" {
-		t.Fatalf("gotMethod = %q", gotMethod)
-	}
-}
-
 // --- RunDirect integration against a fake vibe-acp subprocess ----------
 //
 // TestMistralAcpFakeAgentHelperProcess re-executes this test binary as the
@@ -249,6 +158,7 @@ func runMistralAcpFakeAgent(mode string) {
 		}
 		_, _ = os.Stdout.Write(append(b, '\n'))
 	}
+	modelSelected := false
 	for scanner.Scan() {
 		var req struct {
 			ID     *int64          `json:"id"`
@@ -300,8 +210,13 @@ func runMistralAcpFakeAgent(mode string) {
 				write(map[string]any{"id": req.ID, "error": map[string]any{"code": -32602, "message": "unexpected model config"}})
 				continue
 			}
+			modelSelected = true
 			write(map[string]any{"id": req.ID, "result": map[string]any{}})
 		case "session/prompt":
+			if mode == "no_model_option" && !modelSelected {
+				write(map[string]any{"id": req.ID, "error": map[string]any{"code": -32002, "message": "model was not selected"}})
+				continue
+			}
 			fakeAgentRespondToPrompt(mode, req.ID, scanner, write)
 		}
 	}
@@ -503,5 +418,16 @@ func TestMistralAcpRunDirectBoundsStreamedTranscript(t *testing.T) {
 	}
 	if !strings.Contains(err.Error(), "mistral-acp") || !strings.Contains(err.Error(), "max_output_bytes") {
 		t.Fatalf("error = %v, want an output-limit error naming mistral-acp", err)
+	}
+}
+
+// Tagteam accepts an acknowledged selection from peers with no advertised list.
+func TestMistralAcpSelectsModelWithoutAdvertisedOptions(t *testing.T) {
+	adapter := fakeMistralAcpAdapter(t, "no_model_option")
+	result, err := adapter.RunDirect(RoleAdversary, Request{
+		Context: t.Context(), Model: "mistral-large-latest", Prompt: "review", Workdir: t.TempDir(), Timeout: 10 * time.Second,
+	})
+	if err != nil || result.Review == nil || result.Review.Summary != "fake review summary" {
+		t.Fatalf("review %v, error %v", result.Review, err)
 	}
 }

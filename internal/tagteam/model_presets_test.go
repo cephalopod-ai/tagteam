@@ -1,6 +1,7 @@
 package tagteam
 
 import (
+	"slices"
 	"strings"
 	"testing"
 
@@ -59,8 +60,8 @@ func TestDefaultRoleTargetsAreRosterBacked(t *testing.T) {
 		if !ok {
 			t.Fatalf("default target %q is not adapter:model", target)
 		}
-		if _, found := sharedcatalog.LookupModel(model); !found {
-			t.Errorf("default target %q names a model absent from the shared catalog", target)
+		if !slices.Contains(sharedcatalog.MaintainedModelsFor(adapter), model) {
+			t.Errorf("default target %q is not a maintained adapter/model pair", target)
 		}
 		if !sharedcatalog.AdapterAllowsRole(adapter, role) {
 			t.Errorf("default target %q holds role %q, which the shared roster does not permit for %s", target, role, adapter)

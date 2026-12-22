@@ -7,6 +7,9 @@ import (
 	"os/exec"
 	"strings"
 	"sync"
+
+	"github.com/cephalopod-ai/tagteam/internal/acpwire"
+	"github.com/cephalopod-ai/tagteam/internal/sharedcatalog"
 )
 
 // ModelCatalogEntry describes the models a configured adapter exposes. Live
@@ -72,7 +75,7 @@ func DiscoverModelCatalogs(ctx context.Context, cfg Config, workdir string) []Mo
 			}
 			entries[index].Source = live.Source
 			entries[index].Default = live.Default
-			entries[index].Models = uniqueModels(live.Models, live.Default)
+			entries[index].Models = sharedcatalog.UniqueModels(live.Models, live.Default)
 		}(index, discoverer)
 	}
 	wg.Wait()
@@ -80,7 +83,7 @@ func DiscoverModelCatalogs(ctx context.Context, cfg Config, workdir string) []Mo
 }
 
 func fallbackModelCatalog(adapter, configuredDefault string) ModelCatalogEntry {
-	models := maintainedModelsForAdapter(adapter)
+	models := sharedcatalog.MaintainedModelsFor(adapter)
 	source := "maintained"
 	if len(models) == 0 {
 		source = "config"
@@ -89,39 +92,8 @@ func fallbackModelCatalog(adapter, configuredDefault string) ModelCatalogEntry {
 		Adapter: adapter,
 		Source:  source,
 		Default: strings.TrimSpace(configuredDefault),
-		Models:  uniqueModels(models, configuredDefault),
+		Models:  sharedcatalog.UniqueModels(models, configuredDefault),
 	}
-}
-
-func maintainedModelsForAdapter(adapter string) []string {
-	var models []string
-	for _, raw := range MaintainedModelTargets() {
-		target, err := ParseRoleTarget(raw)
-		if err == nil && target.Adapter == adapter {
-			models = append(models, target.Model)
-		}
-	}
-	return models
-}
-
-func uniqueModels(models []string, extras ...string) []string {
-	result := make([]string, 0, len(models)+len(extras))
-	seen := map[string]bool{}
-	add := func(value string) {
-		value = strings.TrimSpace(value)
-		if value == "" || seen[value] {
-			return
-		}
-		seen[value] = true
-		result = append(result, value)
-	}
-	for _, model := range models {
-		add(model)
-	}
-	for _, model := range extras {
-		add(model)
-	}
-	return result
 }
 
 func (a *AgyAdapter) DiscoverModels(ctx context.Context, workdir string) (modelDiscovery, error) {
@@ -130,22 +102,11 @@ func (a *AgyAdapter) DiscoverModels(ctx context.Context, workdir string) (modelD
 	if err != nil {
 		return modelDiscovery{}, modelListError("agy", out, err)
 	}
-	models := parseAgyModelList(out)
+	models := sharedcatalog.ParseAgyModelList(out)
 	if len(models) == 0 {
 		return modelDiscovery{}, fmt.Errorf("agy models returned no parseable model IDs")
 	}
 	return modelDiscovery{Source: "cli", Default: a.DefaultModel, Models: models}, nil
-}
-
-func parseAgyModelList(raw []byte) []string {
-	var models []string
-	for _, line := range strings.Split(string(raw), "\n") {
-		model, _, ok := strings.Cut(strings.TrimSpace(line), "\t")
-		if ok {
-			models = append(models, strings.TrimSpace(model))
-		}
-	}
-	return uniqueModels(models)
 }
 
 func (a *GrokAdapter) DiscoverModels(ctx context.Context, workdir string) (modelDiscovery, error) {
@@ -154,7 +115,7 @@ func (a *GrokAdapter) DiscoverModels(ctx context.Context, workdir string) (model
 	if err != nil {
 		return modelDiscovery{}, modelListError("grok", out, err)
 	}
-	models, defaultModel := parseGrokModelList(out)
+	models, defaultModel := sharedcatalog.ParseGrokModelList(out)
 	if len(models) == 0 {
 		return modelDiscovery{}, fmt.Errorf("grok models returned no parseable model IDs")
 	}
@@ -170,25 +131,6 @@ func newModelListCommand(ctx context.Context, binary, workdir string, overlay ma
 	cmd.Dir = workdir
 	cmd.Env = mergeRestrictedCommandEnv(overlay, nil)
 	return cmd
-}
-
-func parseGrokModelList(raw []byte) ([]string, string) {
-	var models []string
-	defaultModel := ""
-	for _, line := range strings.Split(string(raw), "\n") {
-		line = strings.TrimSpace(line)
-		if value, ok := strings.CutPrefix(line, "Default model:"); ok {
-			defaultModel = strings.TrimSpace(value)
-			continue
-		}
-		if !strings.HasPrefix(line, "* ") && !strings.HasPrefix(line, "- ") {
-			continue
-		}
-		model := strings.TrimSpace(line[2:])
-		model = strings.TrimSpace(strings.TrimSuffix(model, "(default)"))
-		models = append(models, model)
-	}
-	return uniqueModels(models), defaultModel
 }
 
 func modelListError(adapter string, output []byte, err error) error {
@@ -248,9 +190,9 @@ func (a *MistralAcpAdapter) DiscoverModels(ctx context.Context, workdir string) 
 		return modelDiscovery{}, fmt.Errorf("mistral-acp model discovery could not start: %w", err)
 	}
 
-	rpc := newACPRPC(stdin)
+	rpc := acpwire.New(stdin)
 	serveDone := make(chan error, 1)
-	go func() { serveDone <- rpc.serve(stdout) }()
+	go func() { serveDone <- rpc.Serve(stdout) }()
 	var reapOnce sync.Once
 	reap := func() {
 		reapOnce.Do(func() {
@@ -266,7 +208,7 @@ func (a *MistralAcpAdapter) DiscoverModels(ctx context.Context, workdir string) 
 	if err != nil {
 		return modelDiscovery{}, fmt.Errorf("mistral-acp model discovery %w", err)
 	}
-	defaultModel, models := acpModelConfig(newSession.ConfigOptions)
+	defaultModel, models := acpwire.ModelConfig(newSession.ConfigOptions)
 	if len(models) == 0 {
 		// Reap the agent before reading its diagnostic: nothing orders the
 		// child's stderr write against the session/new reply this function

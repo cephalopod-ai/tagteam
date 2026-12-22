@@ -8,6 +8,9 @@ import (
 	"strings"
 	"testing"
 	"time"
+
+	"github.com/cephalopod-ai/tagteam/internal/acpwire"
+	"github.com/cephalopod-ai/tagteam/internal/sharedcatalog"
 )
 
 func TestModelListCommandRestrictsEnvironment(t *testing.T) {
@@ -92,31 +95,31 @@ func TestDiscoverModelCatalogsRedactsProviderWarnings(t *testing.T) {
 func TestParseAgyModelList(t *testing.T) {
 	raw := []byte("Fetching available models...\ngemini-3.8-flash-high\tGemini 3.8 Flash (High)\ngemini-3.8-flash-low\tGemini 3.8 Flash (Low)\n")
 	want := []string{"gemini-3.8-flash-high", "gemini-3.8-flash-low"}
-	if got := parseAgyModelList(raw); !reflect.DeepEqual(got, want) {
-		t.Fatalf("parseAgyModelList() = %#v, want %#v", got, want)
+	if got := sharedcatalog.ParseAgyModelList(raw); !reflect.DeepEqual(got, want) {
+		t.Fatalf("sharedcatalog.ParseAgyModelList() = %#v, want %#v", got, want)
 	}
 }
 
 func TestParseGrokModelList(t *testing.T) {
 	raw := []byte("Default model: grok-4.7\n\nAvailable models:\n  * grok-4.7 (default)\n  - grok-4.6\n  - grok-4.5\n")
-	models, defaultModel := parseGrokModelList(raw)
+	models, defaultModel := sharedcatalog.ParseGrokModelList(raw)
 	want := []string{"grok-4.7", "grok-4.6", "grok-4.5"}
 	if !reflect.DeepEqual(models, want) || defaultModel != "grok-4.7" {
-		t.Fatalf("parseGrokModelList() = %#v, %q; want %#v, grok-4.7", models, defaultModel, want)
+		t.Fatalf("sharedcatalog.ParseGrokModelList() = %#v, %q; want %#v, grok-4.7", models, defaultModel, want)
 	}
 }
 
 func TestACPModelConfig(t *testing.T) {
-	current, models := acpModelConfig([]acpSessionConfigOption{{
+	current, models := acpwire.ModelConfig([]acpwire.ConfigOption{{
 		ID:           "model",
 		CurrentValue: "codestral-current",
-		Options: []acpSessionConfigChoice{
+		Options: []acpwire.ConfigChoice{
 			{Value: "codestral-current"},
 			{Value: "mistral-large-latest"},
 		},
 	}})
 	if current != "codestral-current" || !reflect.DeepEqual(models, []string{"codestral-current", "mistral-large-latest"}) {
-		t.Fatalf("acpModelConfig() = %q, %#v", current, models)
+		t.Fatalf("acpwire.ModelConfig() = %q, %#v", current, models)
 	}
 }
 

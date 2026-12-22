@@ -4,8 +4,11 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"slices"
 	"strings"
 	"sync"
+
+	"github.com/cephalopod-ai/tagteam/internal/acpwire"
 )
 
 // MistralAcpAdapter drives Mistral's `vibe-acp` binary — the ACP-over-stdio
@@ -101,108 +104,21 @@ func (a *MistralAcpAdapter) ParseResult(role Role, raw []byte) (Result, error) {
 	return Result{Raw: raw, Text: review.Summary, Review: review}, nil
 }
 
-// acpSessionUpdate is the subset of ACP's session/update notification this
-// adapter reads: the discriminant field ("sessionUpdate") and the assistant
-// text carried by agent_message_chunk updates. Shape confirmed against
-// cuttlefish's vibe-protocol.ts (mapSessionUpdate), which shares the same
-// vocabulary between its Hermes and Vibe ACP engines.
-type acpSessionUpdate struct {
-	SessionID string `json:"sessionId"`
-	Update    struct {
-		Kind    string          `json:"sessionUpdate"`
-		Content json.RawMessage `json:"content"`
-		Text    json.RawMessage `json:"text"`
-	} `json:"update"`
-}
-
-// acpNewSessionResult includes the session configuration advertised by current
-// Vibe ACP builds. Model selection is a regular session config option rather
-// than a dedicated session/set_model method.
-type acpNewSessionResult struct {
-	SessionID     string                   `json:"sessionId"`
-	ConfigOptions []acpSessionConfigOption `json:"configOptions"`
-}
-
-type acpSessionConfigOption struct {
-	ID           string                   `json:"id"`
-	CurrentValue string                   `json:"currentValue"`
-	Options      []acpSessionConfigChoice `json:"options"`
-}
-
-type acpSessionConfigChoice struct {
-	Value string `json:"value"`
-	Name  string `json:"name"`
-}
-
-func acpModelConfig(options []acpSessionConfigOption) (string, []string) {
-	for _, option := range options {
-		if option.ID != "model" {
-			continue
-		}
-		models := make([]string, 0, len(option.Options))
-		for _, choice := range option.Options {
-			if value := strings.TrimSpace(choice.Value); value != "" {
-				models = append(models, value)
-			}
-		}
-		return strings.TrimSpace(option.CurrentValue), models
-	}
-	return "", nil
-}
-
-func acpModelAdvertised(models []string, wanted string) bool {
-	for _, model := range models {
-		if model == wanted {
-			return true
-		}
-	}
-	return false
-}
-
-func (a *MistralAcpAdapter) newACPSession(ctx context.Context, rpc *acpRPC, workdir string, overlay map[string]string) (acpNewSessionResult, error) {
-	if _, err := rpc.call(ctx, "initialize", map[string]any{
+func (a *MistralAcpAdapter) newACPSession(ctx context.Context, rpc *acpwire.Client, workdir string, overlay map[string]string) (acpwire.NewSessionResult, error) {
+	if _, err := rpc.Call(ctx, "initialize", map[string]any{
 		"protocolVersion": 1, "clientCapabilities": map[string]any{},
 	}); err != nil {
-		return acpNewSessionResult{}, fmt.Errorf("initialize failed: %w", redactACPError(err, overlay))
+		return acpwire.NewSessionResult{}, fmt.Errorf("initialize failed: %w", redactACPError(err, overlay))
 	}
-	raw, err := rpc.call(ctx, "session/new", map[string]any{"cwd": workdir, "mcpServers": []any{}})
+	raw, err := rpc.Call(ctx, "session/new", map[string]any{"cwd": workdir, "mcpServers": []any{}})
 	if err != nil {
-		return acpNewSessionResult{}, fmt.Errorf("session/new failed: %w", redactACPError(err, overlay))
+		return acpwire.NewSessionResult{}, fmt.Errorf("session/new failed: %w", redactACPError(err, overlay))
 	}
-	var session acpNewSessionResult
+	var session acpwire.NewSessionResult
 	if err := json.Unmarshal(raw, &session); err != nil || strings.TrimSpace(session.SessionID) == "" {
-		return acpNewSessionResult{}, fmt.Errorf("session/new returned no sessionId")
+		return acpwire.NewSessionResult{}, fmt.Errorf("session/new returned no sessionId")
 	}
 	return session, nil
-}
-
-func acpMessageChunkText(u acpSessionUpdate) string {
-	if u.Update.Kind != "agent_message_chunk" && u.Update.Kind != "agent_message_text" {
-		return ""
-	}
-	if text := acpContentText(u.Update.Content); text != "" {
-		return text
-	}
-	return acpContentText(u.Update.Text)
-}
-
-// acpContentText reads a ContentBlock's text whether it arrives as a bare
-// JSON string or as {"type":"text","text":"..."}.
-func acpContentText(raw json.RawMessage) string {
-	if len(raw) == 0 {
-		return ""
-	}
-	var s string
-	if err := json.Unmarshal(raw, &s); err == nil {
-		return s
-	}
-	var block struct {
-		Text string `json:"text"`
-	}
-	if err := json.Unmarshal(raw, &block); err == nil {
-		return block.Text
-	}
-	return ""
 }
 
 // acpPermissionOption mirrors PermissionOption from the ACP schema
@@ -321,24 +237,24 @@ func (a *MistralAcpAdapter) RunDirect(role Role, req Request) (Result, error) {
 		return Result{}, &ExitError{Code: ExitPreflightFailed, Err: fmt.Errorf("mistral-acp not runnable; try `uv tool install mistral-vibe` and `vibe --setup`: %w", err)}
 	}
 
-	rpc := newACPRPC(stdin)
+	rpc := acpwire.New(stdin)
 	transcript := &acpBoundedTranscript{limit: maxOutputBytes(req)}
-	rpc.onNotify = func(method string, params json.RawMessage) {
+	rpc.OnNotify = func(method string, params json.RawMessage) {
 		if method != "session/update" {
 			return
 		}
-		var update acpSessionUpdate
+		var update acpwire.SessionUpdate
 		if err := json.Unmarshal(params, &update); err != nil {
 			return
 		}
-		if text := acpMessageChunkText(update); text != "" && !transcript.append(text) {
+		if text := acpwire.MessageChunkText(update); text != "" && !transcript.append(text) {
 			// Output limit exceeded: stop the agent rather than let it keep
 			// streaming into memory. This unblocks the pending session/prompt
 			// call in runACPTurn, which reports Exceeded() as the real cause.
 			stopProc()
 		}
 	}
-	rpc.onServerRequest = func(method string, params json.RawMessage) (any, error) {
+	rpc.OnServerRequest = func(method string, params json.RawMessage) (any, error) {
 		if method == "session/request_permission" {
 			return selectACPPermissionOutcome(params), nil
 		}
@@ -346,7 +262,7 @@ func (a *MistralAcpAdapter) RunDirect(role Role, req Request) (Result, error) {
 	}
 
 	serveDone := make(chan error, 1)
-	go func() { serveDone <- rpc.serve(stdout) }()
+	go func() { serveDone <- rpc.Serve(stdout) }()
 
 	result, runErr := a.runACPTurn(procCtx, rpc, role, req, transcript)
 
@@ -373,7 +289,7 @@ func (a *MistralAcpAdapter) RunDirect(role Role, req Request) (Result, error) {
 // (possibly mutation-capable) mode would defeat that read-only boundary.
 // A requested model is also part of the operator's execution contract, so a
 // failure to apply it is fatal instead of silently running an unknown model.
-func (a *MistralAcpAdapter) runACPTurn(ctx context.Context, rpc *acpRPC, role Role, req Request, transcript *acpBoundedTranscript) (Result, error) {
+func (a *MistralAcpAdapter) runACPTurn(ctx context.Context, rpc *acpwire.Client, role Role, req Request, transcript *acpBoundedTranscript) (Result, error) {
 	overlay := joinEnvOverlay(a.EnvOverlay, req.EnvOverlay)
 	newSession, err := a.newACPSession(ctx, rpc, req.Workdir, overlay)
 	if err != nil {
@@ -381,7 +297,7 @@ func (a *MistralAcpAdapter) runACPTurn(ctx context.Context, rpc *acpRPC, role Ro
 	}
 	sessionID := newSession.SessionID
 
-	if _, err := rpc.call(ctx, "session/set_mode", map[string]any{"sessionId": sessionID, "modeId": a.sessionMode()}); err != nil {
+	if _, err := rpc.Call(ctx, "session/set_mode", map[string]any{"sessionId": sessionID, "modeId": a.sessionMode()}); err != nil {
 		return Result{}, &ExitError{Code: ExitAdapterFailure, Err: fmt.Errorf("mistral-acp could not enter read-only session mode %q, refusing to prompt in an unknown mode: %w", a.sessionMode(), redactACPError(err, overlay))}
 	}
 
@@ -389,12 +305,12 @@ func (a *MistralAcpAdapter) runACPTurn(ctx context.Context, rpc *acpRPC, role Ro
 	if model == "" {
 		model = a.DefaultModel
 	}
-	currentModel, availableModels := acpModelConfig(newSession.ConfigOptions)
-	if model != "" && len(availableModels) > 0 && !acpModelAdvertised(availableModels, model) {
+	currentModel, availableModels := acpwire.ModelConfig(newSession.ConfigOptions)
+	if model != "" && len(availableModels) > 0 && !slices.Contains(availableModels, model) {
 		return Result{}, &ExitError{Code: ExitAdapterFailure, Err: fmt.Errorf("mistral-acp model %q is not advertised by the current session", model)}
 	}
 	if model != "" && model != currentModel {
-		if _, err := rpc.call(ctx, "session/set_config_option", map[string]any{
+		if _, err := rpc.Call(ctx, "session/set_config_option", map[string]any{
 			"sessionId": sessionID,
 			"configId":  "model",
 			"value":     model,
@@ -403,7 +319,7 @@ func (a *MistralAcpAdapter) runACPTurn(ctx context.Context, rpc *acpRPC, role Ro
 		}
 	}
 
-	promptRaw, err := rpc.call(ctx, "session/prompt", map[string]any{
+	promptRaw, err := rpc.Call(ctx, "session/prompt", map[string]any{
 		"sessionId": sessionID,
 		"prompt":    []map[string]string{{"type": "text", "text": string(promptStdin(req))}},
 	})
