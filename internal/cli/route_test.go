@@ -35,7 +35,7 @@ func TestRouteListShowsJobsAndAgents(t *testing.T) {
 	if err != nil {
 		t.Fatalf("route --list: %v\n%s", err, out)
 	}
-	for _, want := range []string{"jobs:", "scoped_patch", "audit", "deep_scan", "agents:", "gpt-terra", "opus"} {
+	for _, want := range []string{"jobs:", "scoped_patch", "audit", "deep_scan", "agents:", "gpt-sol-61", "opus"} {
 		if !strings.Contains(out, want) {
 			t.Fatalf("route --list output is missing %q:\n%s", want, out)
 		}
@@ -97,14 +97,14 @@ func TestRouteRequiresAJobOrList(t *testing.T) {
 
 func TestRouteExcludeIsHonored(t *testing.T) {
 	workdir := isolatedWorkdir(t)
-	out, err := runRouteCommand(t, workdir, "--job", "scoped_patch", "--route-exclude", "gpt-terra")
+	out, err := runRouteCommand(t, workdir, "--job", "scoped_patch", "--route-exclude", "gpt-sol-61")
 	if err != nil {
 		t.Fatalf("route with exclusion: %v\n%s", err, out)
 	}
-	if strings.Contains(out, "target:    codex:gpt-5.6-terra") {
+	if strings.Contains(out, "target:    codex:gpt-6.1-sol") {
 		t.Fatalf("excluded agent was still selected:\n%s", out)
 	}
-	if !strings.Contains(out, `excluded by "gpt-terra"`) {
+	if !strings.Contains(out, `excluded by "gpt-sol-61"`) {
 		t.Fatalf("exclusion reason is not reported:\n%s", out)
 	}
 }

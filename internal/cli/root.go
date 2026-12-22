@@ -72,11 +72,11 @@ Operational behavior
 		Example: `tagteam "add OAuth login"
 tagteam run --job scoped_patch "fix the retry backoff"
 tagteam route --job audit
-tagteam run -m codex:gpt-5.6-terra "add OAuth login"
-tagteam --worker codex:gpt-5.6-terra --supervisor codex:gpt-6-sol "refactor billing flow"
-tagteam --solo codex:gpt-5.6-terra "plan a migration and record the result"
-tagteam --relay --scout agy:gemini-3.6-flash-medium --worker codex:gpt-5.6-terra --supervisor codex:gpt-6-sol "add OAuth login"
-tagteam --mode adversarial -mc codex:gpt-5.6-terra -ma codex:gpt-6-sol "audit the billing refactor"`,
+tagteam run -m codex:gpt-6.1-sol "add OAuth login"
+tagteam --worker codex:gpt-6.1-sol --supervisor codex:gpt-6-sol "refactor billing flow"
+tagteam --solo codex:gpt-6.1-sol "plan a migration and record the result"
+tagteam --relay --scout agy:gemini-4-carbon-medium --worker codex:gpt-6.1-sol --supervisor codex:gpt-6-sol "add OAuth login"
+tagteam --mode adversarial -mc codex:gpt-6.1-sol -ma codex:gpt-6-sol "audit the billing refactor"`,
 		SilenceUsage:  true,
 		SilenceErrors: true,
 		Args: func(cmd *cobra.Command, args []string) error {

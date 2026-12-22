@@ -19,7 +19,7 @@ func TestResolveOptions_ProfileAndFlags(t *testing.T) {
 	if opts.Coder.Adapter != "codex" {
 		t.Fatalf("coder adapter = %q", opts.Coder.Adapter)
 	}
-	if opts.Adversary.Adapter != "codex" || opts.Adversary.Model != "gpt-5.6-terra" {
+	if opts.Adversary.Adapter != "codex" || opts.Adversary.Model != "gpt-6.1-sol" {
 		t.Fatalf("adversary target = %#v", opts.Adversary)
 	}
 	if opts.Rounds != 3 {
@@ -63,7 +63,7 @@ func TestDefaultConfig_SupervisorDefaults(t *testing.T) {
 	if cfg.Adapters.Codex.ReasoningEffort != "high" || cfg.Adapters.Claude.Effort != "high" {
 		t.Fatalf("effort defaults = codex=%q claude=%q", cfg.Adapters.Codex.ReasoningEffort, cfg.Adapters.Claude.Effort)
 	}
-	if cfg.Adapters.Agy.DefaultModel != agyGemini38FlashMedium {
+	if cfg.Adapters.Agy.DefaultModel != agyGeminiCarbonMedium {
 		t.Fatalf("agy default model = %q", cfg.Adapters.Agy.DefaultModel)
 	}
 	if cfg.Defaults.LossPolicy.Scout != LossPolicyDegrade || cfg.Defaults.LossPolicy.Supervisor != LossPolicyBlock {
@@ -177,13 +177,13 @@ func TestResolveOptions_ClaudeFailoverProfile(t *testing.T) {
 		want    string
 	}{
 		{RoleTarget{Adapter: "claude", Model: "claude-opus-5-5"}, "codex:gpt-6-sol"},
-		{RoleTarget{Adapter: "claude", Model: "claude-sonnet-5-5"}, "codex:gpt-5.6-terra"},
-		{RoleTarget{Adapter: "claude", Model: "claude-opus-5"}, "codex:gpt-6-sol"},
-		{RoleTarget{Adapter: "claude", Model: "claude-sonnet-5"}, "codex:gpt-5.6-terra"},
-		{RoleTarget{Adapter: "claude", Model: "opus-5"}, defaultSupervisorFallback},
-		{RoleTarget{Adapter: "claude", Model: "opus-4.8"}, defaultSupervisorFallback},
-		{RoleTarget{Adapter: "claude", Model: "sonnet-5"}, "codex:gpt-5.6-terra"},
-		{RoleTarget{Adapter: "claude", Model: "haiku"}, "codex:gpt-5.6-terra"},
+		{RoleTarget{Adapter: "claude", Model: "claude-sonnet-5-5"}, "codex:gpt-6.1-sol"},
+		{RoleTarget{Adapter: "claude", Model: "claude-fable-5-2"}, defaultSupervisorFallback},
+		{RoleTarget{Adapter: "claude", Model: "claude-haiku-5-5"}, "codex:gpt-6.1-sol"},
+		{RoleTarget{Adapter: "claude", Model: "fable"}, defaultSupervisorFallback},
+		{RoleTarget{Adapter: "claude", Model: "opus"}, defaultSupervisorFallback},
+		{RoleTarget{Adapter: "claude", Model: "sonnet"}, "codex:gpt-6.1-sol"},
+		{RoleTarget{Adapter: "claude", Model: "haiku"}, "codex:gpt-6.1-sol"},
 	} {
 		got := fallbackTargetsForRole(opts, "supervisor", tc.primary)
 		if len(got) == 0 || got[0] != tc.want {
@@ -316,7 +316,7 @@ func TestResolveOptions_SoloModeWorkerAndMc(t *testing.T) {
 	cfg := DefaultConfig()
 	opts, err := ResolveOptions(cfg, nil, FlagInputs{
 		Mode:    "solo",
-		Worker:  "codex:gpt-5.6-terra",
+		Worker:  "codex:gpt-6.1-sol",
 		Timeout: 15 * time.Minute,
 	}, map[string]bool{"mode": true, "worker": true}, "ship it")
 	if err != nil {
@@ -325,7 +325,7 @@ func TestResolveOptions_SoloModeWorkerAndMc(t *testing.T) {
 	if opts.Mode != ModeSolo {
 		t.Fatalf("mode = %q", opts.Mode)
 	}
-	if opts.Coder.Adapter != "codex" || opts.Coder.Model != "gpt-5.6-terra" {
+	if opts.Coder.Adapter != "codex" || opts.Coder.Model != "gpt-6.1-sol" {
 		t.Fatalf("--worker target = %#v", opts.Coder)
 	}
 
@@ -363,7 +363,7 @@ func TestResolveOptions_DefaultsToSupervisorMode(t *testing.T) {
 	if opts.Mode != ModeSupervisor {
 		t.Fatalf("mode = %q", opts.Mode)
 	}
-	if opts.Coder.Adapter != "codex" || opts.Coder.Model != "gpt-5.6-terra" {
+	if opts.Coder.Adapter != "codex" || opts.Coder.Model != "gpt-6.1-sol" {
 		t.Fatalf("worker target = %#v", opts.Coder)
 	}
 	if opts.Adversary.Adapter != "claude" || opts.Adversary.Model != "claude-opus-5-5" {
@@ -677,7 +677,7 @@ func TestResolveOptions_RelayFlagSelectsRelayDefaults(t *testing.T) {
 	if opts.Scout.Adapter != "openai-compatible" || opts.Scout.Model != "gemma4:latest" {
 		t.Fatalf("scout = %#v", opts.Scout)
 	}
-	if opts.Coder.Adapter != "codex" || opts.Coder.Model != "gpt-5.6-terra" {
+	if opts.Coder.Adapter != "codex" || opts.Coder.Model != "gpt-6.1-sol" {
 		t.Fatalf("coder = %#v", opts.Coder)
 	}
 	if opts.Adversary.Adapter != "claude" || opts.Adversary.Model != "claude-opus-5-5" {
@@ -709,7 +709,7 @@ func TestResolveOptions_RelayProfileResolvesRoles(t *testing.T) {
 	if opts.Scout.Adapter != "openai-compatible" || opts.Scout.Model != "gemma4:latest" {
 		t.Fatalf("scout = %#v", opts.Scout)
 	}
-	if opts.Coder.Adapter != "codex" || opts.Coder.Model != "gpt-5.6-terra" {
+	if opts.Coder.Adapter != "codex" || opts.Coder.Model != "gpt-6.1-sol" {
 		t.Fatalf("coder = %#v", opts.Coder)
 	}
 	if opts.Adversary.Adapter != "claude" || opts.Adversary.Model != "claude-opus-5-5" {

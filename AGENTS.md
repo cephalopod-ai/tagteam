@@ -124,3 +124,18 @@ Prefer:
 - Stay within the requested task boundary.
 - If adjacent changes are necessary, disclose them explicitly.
 - Stop at destructive actions, unresolved ambiguity, or conflicting repo state and report the next safe step.
+
+## Repository stewardship
+
+Trace task handoffs, ownership and failure reporting through each participant.
+
+Use local contracts and current source. No Giles installation or sidecar is
+needed. Preserve local approval gates, safety rules and mandatory reads.
+For the affected scope, identify who owns each contract and who consumes it.
+Keep one authoritative record per fact. Link superseded guidance to its
+replacement and retain provenance. Treat archives as historical evidence.
+Verify generation, retention and downstream use before excluding artifacts.
+
+Report the objective, result, changes, checks and evidence, open issues and
+any next step. Separate check execution from finding status and confidence.
+Distinguish self-checks from independent verification and actual delivery.
