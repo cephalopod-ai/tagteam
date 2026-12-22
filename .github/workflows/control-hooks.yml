@@ -51,7 +51,7 @@ jobs:
           test -n "$GH_TOKEN" || { echo "Missing CONTROL_HOOKS_PR_TOKEN"; exit 1; }
           release=$(sha256sum internal/sharedcatalog/go-bundle.json | cut -c1-16)
           branch="automation/control-hooks-$release"
-          git add -- internal/sharedcatalog internal/acpwire
+          git add -- internal/sharedcatalog internal/acpwire internal/control-hooks-provenance.json
           if git diff --cached --quiet; then exit 0; fi
           gh auth setup-git
           existing=$(gh pr list --head "$branch" --state open --json url --jq '.[0].url // empty')
