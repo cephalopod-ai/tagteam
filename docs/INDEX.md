@@ -2,6 +2,12 @@
 
 Canonical entry point for `tagteam` documentation.
 
+## Finding and updating records
+
+- Track unresolved work in [TODO](TODO.md) and check coverage in the [test ledger](TEST_LEDGER.md). Distinguish a scenario from a passing run.
+- For historical evidence, look up the [archive ledger](archive/LEDGER.md) by original path. Open only the matching record and preserve its digest.
+- Before archiving a report, link unresolved items to their evidence and acceptance criteria. Report changed paths, checks run or skipped, and remaining risks.
+
 ## Start here
 
 - [README](../README.md) — install, quick start, all run modes, configuration,
