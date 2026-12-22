@@ -2,7 +2,7 @@
 
 ## Full repository audit follow-ups (2026-07-16)
 
-Source: [Full Repository Audit — 2026-07-16](AUDIT_REPORT_2026-07-16.md).
+Source: [Full Repository Audit — 2026-07-16](archive/AUDIT_REPORT_2026-07-16.md).
 Keep finding IDs on implementation PRs and add the required negative/fault tests
 before closing an item.
 

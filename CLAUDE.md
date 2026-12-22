@@ -11,9 +11,9 @@ implementations, precise completion language) that this repo expects.
 
 ## What this project is
 
-`tagteam` is a standalone Go CLI (Go 1.25+, single static binary, no CGO) that
+`tagteam` is a standalone Go CLI (Go 1.26+, single static binary, no CGO) that
 orchestrates one or more headless coding-agent CLIs (`claude`, `codex`, `agy`,
-`gosling`, `grok`, `openai-compatible`) through an implement → diff → test → review
+`gosling`, `grok`, `mistral-acp`, `openai-compatible`) through an implement → diff → test → review
 loop. It is an orchestration CLI, not a vendor CLI shim — avoid cloning vendor
 flag surfaces unless `tagteam` owns the concept.
 
@@ -41,7 +41,7 @@ No reverse dependencies. Symbols exposed to the CLI layer go through
 `internal/tagteam/cli_exports.go`.
 
 - **`internal/cli`** — cobra command surface (`run`, `resume`, `transfer`,
-  `findings defer`, `verify-install`, `tui`, `status`, `doctor`, ...), flag
+  `findings`, `route`, `models`, `mcp`, `verify-install`, `tui`, `status`, `doctor`, ...), flag
   parsing, output formatting.
 - **`internal/tagteam`** — everything else: the `App` run loop (`runner.go` +
   `runner_partNN.go`), layered config resolution (`config*.go`; precedence is

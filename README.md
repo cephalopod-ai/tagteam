@@ -3,7 +3,7 @@
 [![CI](https://github.com/cephalopod-ai/tagteam/actions/workflows/ci.yml/badge.svg)](https://github.com/cephalopod-ai/tagteam/actions/workflows/ci.yml)
 [![Release](https://img.shields.io/github/v/release/cephalopod-ai/tagteam)](https://github.com/cephalopod-ai/tagteam/releases)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
-[![Go](https://img.shields.io/badge/Go-1.25%2B-00ADD8.svg)](go.mod)
+[![Go](https://img.shields.io/badge/Go-1.26%2B-00ADD8.svg)](go.mod)
 [![Platforms](https://img.shields.io/badge/platforms-macOS%20%7C%20Linux-lightgrey.svg)](#install)
 
 **A standalone Go CLI that runs one or more headless coding agents as one command.**
@@ -15,7 +15,7 @@ The multi-agent part is implicit. You don't wire up a pipeline; you pick a mode 
 | | |
 |---|---|
 | **Default flow** | `supervisor` writes a brief + reviews → `worker` implements, loops until it passes |
-| **Language / runtime** | Go 1.25+, single static binary |
+| **Language / runtime** | Go 1.26+, single static binary |
 | **Platforms** | macOS (`amd64`/`arm64`), Linux (`amd64`/`arm64`) |
 | **Requires** | Git + at least one supported agent CLI already logged in |
 | **License** | MIT |
@@ -58,7 +58,7 @@ The multi-agent part is implicit. You don't wire up a pipeline; you pick a mode 
 
 `v1.2.1` builds on the stable command, configuration, artifact-schema, and exit-code contracts introduced in `v1.0.0`. This release tightens Git safety and vendor-adapter behavior while preserving all four orchestration modes. Adapter-specific rough edges remain documented in [Compatibility issues & rough edges](#compatibility-issues--rough-edges).
 
-Highlights in `v1.2.1`:
+Highlights in `v1.2.1`, as released (current `main` defaults have since moved; see [Quick start](#quick-start) and the model notes below):
 
 - **New default team.** Supervisor and relay flows now default to Claude Opus 4.8 for read-only supervision, GPT-5.6 Terra for implementation, and local Ollama `gemma4:latest` for relay scouting. Codex Sol is the bounded implementation fallback; Agy/Gemini is restricted to scout work.
 - **Evidence-based Claude roles.** Claude is supported as a read-only supervisor or adversary. Worker/coder assignments are rejected because substantive Sonnet and Opus implementation runs did not reliably complete Tagteam's edit/output lifecycle; Claude scout assignments remain disabled pending a dedicated trial.
@@ -317,7 +317,7 @@ Tagteam's existing mutation gate.
 
 ## Requirements
 
-- Go 1.25+
+- Go 1.26+
 - Git
 - At least one supported agent CLI on `PATH`
 
@@ -545,7 +545,7 @@ does not override host validation or count as a successful run.
 
 ## Install
 
-With a Go toolchain (1.25+):
+With a Go toolchain (1.26+):
 
 ```bash
 go install github.com/cephalopod-ai/tagteam@latest
