@@ -1,12 +1,7 @@
 // Package sharedcatalog reads the fleet's canonical model/adapter roster.
 //
-// This file and the model_catalog.json beside it are VENDORED, byte-identical,
-// from e3742526/control-hooks (shared/go/sharedcatalog/catalog.go and
-// shared/model_catalog.json). Do not edit either copy in a consuming
-// repository: change the canonical source, then re-vendor and refresh
-// SHA256SUMS. Each consumer ships a test that fails when a vendored copy
-// drifts from the recorded digest, so an in-place edit is a build failure
-// rather than a silent fork.
+// Edit the canonical files in e3742526/control-hooks shared/model-catalog.
+// Consumers vendor a pinned snapshot using tools.sync_shared_catalog.
 //
 // The package deliberately has no dependency outside the standard library and
 // no reference to any consuming repository, so the same source compiles

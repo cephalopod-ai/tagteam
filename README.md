@@ -343,16 +343,8 @@ Supported adapters in this repo today:
 ACP `session/new` model config. Codex, Claude, Agy, and Grok fall back to
 `maintained`; other adapters fall back to `config`, and errors stay visible.
 
-The `maintained` roster is not local to Tagteam. `internal/sharedcatalog`
-carries the fleet's canonical adapter/model roster, vendored byte-identically
-from `e3742526/control-hooks` (`shared/model-catalog`) and shared with
-`e3742526/tribunal`, so the three repositories cannot disagree about which
-providers and models exist. Do not edit the vendored files — change the
-canonical source, re-vendor with
-`python -m tools.sync_shared_catalog --vendor <repo-root>`, and refresh
-`SHA256SUMS`; a test fails the build when a vendored copy drifts. A roster
-entry is a maintained label, not proof that the logged-in account can reach
-the model, and live provider discovery wins wherever it is available.
+Live discovery takes precedence. Maintained choices do not establish account
+access. See [Shared Go release](#shared-go-release) for update instructions.
 
 The Grok CLI integration is verified against Grok CLI 1.0.13. It invokes
 root-level headless `grok --prompt-file /dev/stdin --cwd <dir>` with optional `--model` and
@@ -1288,3 +1280,21 @@ This is not intended to be:
 ## License
 
 MIT
+
+## Shared Go release
+
+This repository vendors `internal/sharedcatalog` and `internal/acpwire` from
+`e3742526/control-hooks`. Edit the canonical sources there. Local
+`go test ./internal/sharedcatalog ./internal/acpwire` checks the pinned
+files offline. Compare against a trusted control-hooks checkout to find
+missed updates. Run these commands from that checkout.
+
+```sh
+python3 -m tools.sync_shared_catalog --check-consumer ../tagteam
+# After reviewing the change and checking for local edits
+python3 -m tools.sync_shared_catalog --vendor ../tagteam
+```
+
+The optional weekly workflow uses a trusted `CONTROL_HOOKS_REF`. The
+producer's `shared/README.md` describes access, check-only mode and optional
+update PRs. Each application still controls its own processes and permissions.

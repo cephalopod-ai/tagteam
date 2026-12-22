@@ -1,0 +1,68 @@
+name: Check shared Go release
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '27 8 * * 1'
+
+# Only enable with a trusted producer ref. This job never merges a PR.
+permissions:
+  contents: read
+
+jobs:
+  update:
+    if: ${{ vars.CONTROL_HOOKS_REF != '' && github.ref == 'refs/heads/main' }}
+    runs-on: ubuntu-latest
+    concurrency: control-hooks-update
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: e3742526/control-hooks
+          ref: ${{ vars.CONTROL_HOOKS_REF }}
+          token: ${{ secrets.CONTROL_HOOKS_READ_TOKEN || github.token }}
+          path: producer
+          persist-credentials: false
+      - name: Compare and stage the selected release
+        id: bundle
+        working-directory: producer
+        run: |
+          python3 -m tools.sync_shared_catalog --check
+          if python3 -m tools.sync_shared_catalog --check-consumer ..; then exit 0; fi
+          python3 -c 'from pathlib import Path; from tools.go_bundle import model_changes; print(model_changes(Path("..")))' > "$RUNNER_TEMP/changes"
+          python3 -m tools.sync_shared_catalog --vendor ..
+          echo "source=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5
+        if: steps.bundle.outputs.source != ''
+        with:
+          go-version-file: go.mod
+      - name: Test the proposed snapshot
+        if: steps.bundle.outputs.source != ''
+        run: |
+          go test ./internal/sharedcatalog ./internal/acpwire
+          go test ./internal/tagteam ./internal/cli ./internal/tui -run 'MistralAcp|ModelCatalog|DiscoverModels|DefaultPanelIsRosterBacked|DefaultRoleTargets|ModelsCommand|TargetChoicesInclude|ParseGrokModelList|ParseAgyModelList|ParseTabularModelList'
+      - name: Propose the update
+        if: steps.bundle.outputs.source != '' && vars.CONTROL_HOOKS_OPEN_PRS == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.CONTROL_HOOKS_PR_TOKEN }}
+          SOURCE: ${{ steps.bundle.outputs.source }}
+        run: |
+          test -n "$GH_TOKEN" || { echo "Missing CONTROL_HOOKS_PR_TOKEN"; exit 1; }
+          release=$(sha256sum internal/sharedcatalog/go-bundle.json | cut -c1-16)
+          branch="automation/control-hooks-$release"
+          git add -- internal/sharedcatalog internal/acpwire
+          if git diff --cached --quiet; then exit 0; fi
+          gh auth setup-git
+          existing=$(gh pr list --head "$branch" --state open --json url --jq '.[0].url // empty')
+          if [ -n "$existing" ]; then echo "$existing"; exit 0; fi
+          git switch -c "$branch"
+          git -c user.name=github-actions -c 'user.email=41898282+github-actions[bot]@users.noreply.github.com' commit -m "Update control-hooks Go bundle to $release"
+          git push origin "$branch"
+          printf '\nProducer revision: e3742526/control-hooks@%s\n' "$SOURCE" >> "$RUNNER_TEMP/changes"
+          gh pr create --base main --head "$branch" --title "Update control-hooks Go bundle to $release" --body-file "$RUNNER_TEMP/changes"
+      - name: Report drift in check-only mode
+        if: steps.bundle.outputs.source != '' && vars.CONTROL_HOOKS_OPEN_PRS != 'true'
+        run: |
+          cat "$RUNNER_TEMP/changes"
+          exit 1
