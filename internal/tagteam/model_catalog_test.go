@@ -25,10 +25,9 @@ func TestModelListCommandRestrictsEnvironment(t *testing.T) {
 func TestMaintainedModelTargetsIncludeRequestedFrontierModels(t *testing.T) {
 	targets := MaintainedModelTargets()
 	for _, want := range []string{
-		"codex:gpt-6-astra", "codex:gpt-6-sol", "codex:gpt-6.1-sol", "codex:gpt-5.6-sol",
-		"claude:claude-fable-5-1", "claude:claude-opus-5-5", "claude:claude-sonnet-5-5",
-		"claude:claude-opus-5", "claude:claude-sonnet-5",
-		"grok:grok-4.7", "grok:grok-4.6", "grok:grok-4.5", "agy:gemini-3.8-flash-medium",
+		"codex:gpt-6-astra", "codex:gpt-6-sol", "codex:gpt-6.1-sol",
+		"claude:claude-fable-5-2", "claude:claude-opus-5-5", "claude:claude-sonnet-5-5", "claude:claude-haiku-5-5",
+		"grok:grok-4.7", "grok:grok-4.6", "grok:grok-4.5", "agy:gemini-4-neon-medium", "agy:gemini-4-carbon-low",
 	} {
 		found := false
 		for _, target := range targets {

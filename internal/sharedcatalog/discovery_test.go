@@ -20,10 +20,10 @@ func TestOrderedDiscovery(t *testing.T) {
 }
 
 func TestMaintainedPairs(t *testing.T) {
-	if _, ok := LookupModel("claude-opus-5"); !ok {
+	if _, ok := LookupModel("claude-opus-5-5"); !ok {
 		t.Fatal("missing model fixture")
 	}
-	if !slices.Contains(MaintainedModelsFor("claude"), "claude-opus-5") || slices.Contains(MaintainedModelsFor("codex"), "claude-opus-5") {
+	if !slices.Contains(MaintainedModelsFor("claude"), "claude-opus-5-5") || slices.Contains(MaintainedModelsFor("codex"), "claude-opus-5-5") {
 		t.Fatal("model assigned to the wrong adapter")
 	}
 }

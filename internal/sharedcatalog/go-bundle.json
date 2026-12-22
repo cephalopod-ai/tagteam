@@ -4,13 +4,13 @@
     "acpwire/client.go": "4459b140c850003a59d52947b9b17940a0686d3f2eef2f2e96f070481fa1ccc3",
     "acpwire/client_test.go": "fce1fb04362c58d297d9bfec867548d6519b3ef6143eebb11415a4db4e040693",
     "acpwire/session.go": "f420a13f00a60763a74633e126618644b70a2f9202138228995ad028532580f6",
-    "sharedcatalog/SHA256SUMS": "d223c2938cf64da56a506e7ed7941505469b6aaba0bf9603f02c6f5a3f8fde6c",
+    "sharedcatalog/SHA256SUMS": "023ab1edda36ef6915943988254e9c55a6a028528ef5d2c14fccbfedf70e9fa0",
     "sharedcatalog/bundle_test.go": "b6c719443bf16483e5dcc0ab8577e629b876983a3360a8bc4a448bbbf9811608",
-    "sharedcatalog/catalog.go": "f0e56c0aced2e55a99ca81e50df5134b95f63d13a0c70eccd739a5ed1635ca53",
+    "sharedcatalog/catalog.go": "472318ca1a9b3f59aa2fac1237b4400b1b15f8313d71212c62eff9babd9eea4b",
     "sharedcatalog/discovery.go": "1ccdf4237721462f425e709e299e0a9b7bb5d9886ad6d244953815981da2038a",
-    "sharedcatalog/discovery_test.go": "dc6a221423b10dcde88dd543d0217716450532ab28663160a14c1c1e22b63805",
-    "sharedcatalog/model_catalog.json": "c0e4e93a8732318a74ec57543b1f4c8ae0bcbc339b26c6ebdde8548651a42855",
-    "sharedcatalog/vendor_test.go": "85f302960e2a4fae800c5f5f9980b1d618aea252327e56781dc6d5bd72de3784"
+    "sharedcatalog/discovery_test.go": "581cc6d2da42c8e9c046207c4edaa2a63124e36590d5989168078c3c1c7a12ee",
+    "sharedcatalog/model_catalog.json": "063c424d4a3d4d114c44e653f2d56451b3c78c696758a4f0936f7f39faaa0ea6",
+    "sharedcatalog/vendor_test.go": "1d9d861c94661f3432364996b2a57689b5ebe7458da970642c8203beea2b96dd"
   },
   "source": "e3742526/control-hooks"
 }

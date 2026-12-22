@@ -14,9 +14,9 @@ import (
 // in the fleet recognizes.
 func TestModelPresetConstantsExistInSharedCatalog(t *testing.T) {
 	for _, model := range []string{
-		openAIGPT6Astra, openAIGPT6Sol, claudeFable51, claudeOpus55, claudeSonnet55, grok47,
-		agyGemini38FlashLow, agyGemini38FlashMedium, agyGemini38FlashHigh,
-		agyGemini36FlashLow, agyGemini36FlashMedium, agyGemini36FlashHigh,
+		openAIGPT6Astra, openAIGPT6Sol, claudeFable52, claudeOpus55, claudeSonnet55, grok47,
+		agyGeminiCarbonLow, agyGeminiCarbonMedium, agyGeminiCarbonHigh,
+		agyGeminiCarbonLow, agyGeminiCarbonMedium, agyGeminiCarbonHigh,
 	} {
 		if _, ok := sharedcatalog.LookupModel(model); !ok {
 			t.Errorf("preset model %q is absent from the shared catalog", model)
@@ -24,20 +24,20 @@ func TestModelPresetConstantsExistInSharedCatalog(t *testing.T) {
 	}
 }
 
-// TestAgyGemini36FlashModelChoicesAreRosterBacked pins the tiers the TUI
+// TestAgyGeminiCarbonModelChoicesAreRosterBacked pins the tiers the TUI
 // picker offers. The choices now come from the roster's free-form "series"
 // field, so a renamed series would return an empty slice — and every TUI test
 // that ranges over these choices, including the one guarding Gemini out of the
 // worker slot, would pass vacuously instead of failing.
-func TestAgyGemini36FlashModelChoicesAreRosterBacked(t *testing.T) {
-	want := []string{agyGemini36FlashLow, agyGemini36FlashMedium, agyGemini36FlashHigh}
-	got := AgyGemini36FlashModelChoices()
+func TestAgyGeminiCarbonModelChoicesAreRosterBacked(t *testing.T) {
+	want := []string{agyGeminiCarbonLow, agyGeminiCarbonMedium, agyGeminiCarbonHigh}
+	got := AgyGeminiCarbonModelChoices()
 	if len(got) != len(want) {
-		t.Fatalf("AgyGemini36FlashModelChoices() = %#v, want %#v", got, want)
+		t.Fatalf("AgyGeminiCarbonModelChoices() = %#v, want %#v", got, want)
 	}
 	for index := range want {
 		if got[index] != want[index] {
-			t.Fatalf("AgyGemini36FlashModelChoices() = %#v, want %#v", got, want)
+			t.Fatalf("AgyGeminiCarbonModelChoices() = %#v, want %#v", got, want)
 		}
 	}
 }

@@ -8,28 +8,27 @@ import "github.com/cephalopod-ai/tagteam/internal/sharedcatalog"
 // and control-hooks read from the same canonical source;
 // TestModelPresetConstantsExistInSharedCatalog enforces that.
 const (
-	openAIGPT6Astra        = "gpt-6-astra"
-	openAIGPT6Sol          = "gpt-6-sol"
-	claudeFable51          = "claude-fable-5-1"
-	claudeOpus55           = "claude-opus-5-5"
-	claudeSonnet55         = "claude-sonnet-5-5"
-	grok47                 = "grok-4.7"
-	agyGemini38FlashLow    = "gemini-3.8-flash-low"
-	agyGemini38FlashMedium = "gemini-3.8-flash-medium"
-	agyGemini38FlashHigh   = "gemini-3.8-flash-high"
-	agyGemini36FlashLow    = "gemini-3.6-flash-low"
-	agyGemini36FlashMedium = "gemini-3.6-flash-medium"
-	agyGemini36FlashHigh   = "gemini-3.6-flash-high"
+	openAIGPT6Astra       = "gpt-6-astra"
+	openAIGPT6Sol         = "gpt-6-sol"
+	openAIGPT61Sol        = "gpt-6.1-sol"
+	claudeFable52         = "claude-fable-5-2"
+	claudeOpus55          = "claude-opus-5-5"
+	claudeSonnet55        = "claude-sonnet-5-5"
+	claudeHaiku55         = "claude-haiku-5-5"
+	grok47                = "grok-4.7"
+	agyGeminiCarbonLow    = "gemini-4-carbon-low"
+	agyGeminiCarbonMedium = "gemini-4-carbon-medium"
+	agyGeminiCarbonHigh   = "gemini-4-carbon-high"
 
 	defaultSupervisorTarget   = "claude:" + claudeOpus55
 	defaultSupervisorFallback = "codex:" + openAIGPT6Sol
-	defaultWorkerTarget       = "codex:gpt-5.6-terra"
+	defaultWorkerTarget       = "codex:" + openAIGPT61Sol
 	// Keep automatic implementation fallback on a model permitted to edit.
 	// Gemini is reserved for the scout role in the maintained operator roster.
 	defaultWorkerFallback         = "codex:" + openAIGPT6Sol
 	defaultRelayCoderTarget       = defaultWorkerTarget
 	defaultRelayScoutTarget       = "openai-compatible:gemma4:latest"
-	defaultAdversarialCoderTarget = "codex:gpt-5.6-terra"
+	defaultAdversarialCoderTarget = "codex:" + openAIGPT61Sol
 	defaultAdversaryTarget        = defaultSupervisorTarget
 )
 
@@ -42,12 +41,12 @@ func MaintainedModelTargets() []string {
 	return sharedcatalog.MaintainedTargets(":")
 }
 
-// AgyGemini36FlashModelChoices returns the Agy Gemini 3.6 Flash tiers that
+// AgyGeminiCarbonModelChoices returns the Agy Gemini 4 Carbon tiers that
 // Tagteam exposes in interactive model selection, ordered weakest effort
 // first by the shared roster. Target parsing remains open-ended so
 // user-configured or newer Agy models continue to work.
-func AgyGemini36FlashModelChoices() []string {
-	return sharedcatalog.SeriesModels("gemini-3.6-flash")
+func AgyGeminiCarbonModelChoices() []string {
+	return sharedcatalog.SeriesModels("gemini-4-carbon")
 }
 
 type modeRoleTargets struct {

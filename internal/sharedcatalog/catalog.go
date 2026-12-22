@@ -235,7 +235,7 @@ func MaintainedTargets(sep string) []string {
 // effort first (low, medium, high), then by id for entries with no tier. This
 // is the order model pickers present, which is not the roster's own order.
 func SeriesModels(series string) []string {
-	rank := map[string]int{"low": 0, "medium": 1, "high": 2}
+	rank := map[string]int{"low": 0, "medium": 1, "high": 2, "xhigh": 3}
 	type entry struct {
 		id   string
 		tier int
