@@ -13,3 +13,14 @@
 | 2026-12-22 | docs/logs/errors/2026-07-12-ignored-worker-claim-quarantine.md | [record](logs/errors/2026-07-12-ignored-worker-claim-quarantine.md) | Ignored file claim quarantined a patch | Repaired incident record | [current](../TODO.md) | 4ec3af9a4d0e9785836c2ba7c2c993824aa376648e045ccbf8e81b65777e8481 |
 | 2026-12-22 | docs/logs/errors/2026-07-12-output-cap-and-recovery.md | [record](logs/errors/2026-07-12-output-cap-and-recovery.md) | Relay output cap not propagated | Repaired incident record | [current](../TODO.md) | 6be0c0d0a634a861d834a396488ae5d9ed9a7cdee4896728b0247c16980e8c00 |
 | 2026-12-22 | docs/logs/errors/2026-07-23-relay-topology-and-doctor.md | [record](logs/errors/2026-07-23-relay-topology-and-doctor.md) | Relay topology guard and doctor visibility | Verified complete | [current](../ARCHITECTURE.md) | 5c6296f797f9479ff9d5775f149cca56ef0df210b857caa25c730ef5292f95a0 |
+
+## Copy verification
+
+The table records original bytes. For these relocated files the stored copy differs.
+Use the matching table row for the original path. With full history, run
+`git show '<revision>:<original path>' | shasum -a 256` to verify the source.
+Use `shasum -a 256` on the archived path to check the copy against this list.
+
+| Copy | Original revision | Copy SHA-256 |
+| --- | --- | --- |
+| [AUDIT_REPORT_2026-07-16.md](AUDIT_REPORT_2026-07-16.md) | `8e7742a218d2` | `f39ba2c53f0c7698e2bf886ca1a301f9ffad66b30f27149ce50a3c8d317f15cd` |
