@@ -8,14 +8,14 @@ Keep changes small and coherent. `tagteam` is an orchestration CLI, not a vendor
 
 Requirements:
 
-- Go 1.25+
+- Go 1.26+
 - Git
 - Any adapter CLIs needed for local manual testing
 
 Common commands:
 
 ```bash
-gofmt -w main.go internal/cli/root.go internal/tagteam/*.go
+gofmt -w main.go internal/cli/*.go internal/tagteam/*.go internal/tui/*.go
 go test ./...
 go vet ./...
 ```

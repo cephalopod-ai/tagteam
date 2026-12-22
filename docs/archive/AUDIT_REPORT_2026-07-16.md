@@ -615,5 +615,5 @@ same evidence hundreds of times while preserving exhaustive coverage.
 6. **P2 — fail-closed/local hygiene:** repair AUD-009 through AUD-012 in focused
    changes, without bundling history rewriting.
 
-The actionable backlog is mirrored in [TODO.md](TODO.md). Test evidence and
-known gaps are mirrored in [TEST_LEDGER.md](TEST_LEDGER.md).
+The actionable backlog is mirrored in [TODO.md](../TODO.md). Test evidence and
+known gaps are mirrored in [TEST_LEDGER.md](../TEST_LEDGER.md).
