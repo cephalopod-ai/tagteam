@@ -73,15 +73,25 @@ func TestCatalogLoadsAndExposesMaintainedRoster(t *testing.T) {
 		t.Fatalf("shared catalog is empty: %d adapters, %d models", len(catalog.Adapters), len(catalog.Models))
 	}
 	for _, want := range []string{
-		"gpt-6-astra", "gpt-6-sol", "gpt-6.1-sol", "claude-fable-5-1", "claude-sonnet-5-5",
-		"claude-opus-5-5", "grok-4.7", "grok-4.6", "gemini-3.8-flash-medium",
+		"gpt-6-astra", "gpt-6-sol", "gpt-6.1-sol", "claude-fable-5-2", "claude-sonnet-5-5",
+		"claude-opus-5-5", "claude-haiku-5-5", "grok-4.7", "grok-4.6", "gemini-4-neon-medium",
+		"gemini-helium-xhigh", "gemini-4-hydrogen-low", "gemini-4-carbon-high",
 	} {
 		if _, ok := LookupModel(want); !ok {
 			t.Errorf("shared catalog is missing model %q", want)
 		}
 	}
-	if got := SeriesModels("gemini-3.6-flash"); len(got) != 3 || got[0] != "gemini-3.6-flash-low" || got[2] != "gemini-3.6-flash-high" {
+	if got := SeriesModels("gemini-4-neon"); len(got) != 4 || got[0] != "gemini-4-neon-low" || got[2] != "gemini-4-neon-high" || got[3] != "gemini-4-neon-xhigh" {
 		t.Errorf("SeriesModels ordered by effort tier = %#v", got)
+	}
+	if got := SeriesModels("gemini-4-carbon"); len(got) != 3 {
+		t.Errorf("Carbon has no xhigh tier, got %#v", got)
+	}
+	// Models outside the supported generations were retired from the roster.
+	for _, retired := range []string{"gpt-5.6-sol", "gpt-5.5", "claude-opus-5", "claude-sonnet-5", "claude-fable-5-1", "gemini-3.8-flash-medium"} {
+		if _, ok := LookupModel(retired); ok {
+			t.Errorf("retired model %q is still in the shared catalog", retired)
+		}
 	}
 	if MaintainedModelsFor("mistral-acp") != nil {
 		t.Error("mistral-acp has no maintained roster entry; its models come from live ACP discovery")
@@ -103,6 +113,9 @@ func TestSeptemberRefreshPreservesWireIDsAndLimits(t *testing.T) {
 		{"gpt-6.1-sol", "gpt-6.1-sol", "codex", 1050000, 128000},
 		{"claude-sonnet-5-5", "claude-sonnet-5.5", "claude", 1000000, 128000},
 		{"claude-opus-5-5", "claude-opus-5.5", "claude", 1000000, 128000},
+		{"claude-fable-5-2", "claude-fable-5.2", "claude", 1000000, 128000},
+		{"claude-haiku-5-5", "claude-haiku-5.5", "claude", 1000000, 128000},
+		{"gemini-4-neon-high", "gemini-4-neon-high", "agy", 1048576, 65536},
 		// null decodes to zero: no declared fixed output cap, not zero tokens.
 		{"grok-4.7", "grok-4.7", "grok", 500000, 0},
 	} {

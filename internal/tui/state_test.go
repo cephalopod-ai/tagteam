@@ -131,7 +131,7 @@ func TestTargetChoicesIncludeRelaySpecificCoder(t *testing.T) {
 
 func TestTargetChoicesIncludeAgyGemini36FlashTiers(t *testing.T) {
 	choices := collectTargetChoices(tagteam.DefaultConfig())
-	for _, model := range tagteam.AgyGemini36FlashModelChoices() {
+	for _, model := range tagteam.AgyGeminiCarbonModelChoices() {
 		want := "agy:" + model
 		if !contains(choices, want) {
 			t.Fatalf("target choices do not include %q: %#v", want, choices)
@@ -142,10 +142,9 @@ func TestTargetChoicesIncludeAgyGemini36FlashTiers(t *testing.T) {
 func TestTargetChoicesIncludeCurrentFrontierModels(t *testing.T) {
 	choices := collectTargetChoices(tagteam.DefaultConfig())
 	for _, want := range []string{
-		"codex:gpt-6-astra", "codex:gpt-6-sol", "codex:gpt-6.1-sol", "claude:claude-fable-5-1",
-		"claude:claude-opus-5-5", "claude:claude-sonnet-5-5", "grok:grok-4.7",
-		"codex:gpt-5.6-sol", "claude:claude-opus-5", "claude:claude-sonnet-5",
-		"grok:grok-4.6", "agy:gemini-3.8-flash-medium",
+		"codex:gpt-6-astra", "codex:gpt-6-sol", "codex:gpt-6.1-sol", "claude:claude-fable-5-2",
+		"claude:claude-opus-5-5", "claude:claude-sonnet-5-5", "claude:claude-haiku-5-5", "grok:grok-4.7",
+		"grok:grok-4.6", "agy:gemini-4-neon-medium",
 	} {
 		if !contains(choices, want) {
 			t.Fatalf("target choices do not include %q: %#v", want, choices)
@@ -161,7 +160,7 @@ func TestModelPickerRestrictsAgyGemini36FlashToScout(t *testing.T) {
 	m.commandMode = true
 	m.commandBuffer = "model worker "
 	matches := m.matchingSlashCommands()
-	for _, model := range tagteam.AgyGemini36FlashModelChoices() {
+	for _, model := range tagteam.AgyGeminiCarbonModelChoices() {
 		want := "/model worker agy:" + model
 		for _, match := range matches {
 			if match.Name == want {
@@ -173,7 +172,7 @@ func TestModelPickerRestrictsAgyGemini36FlashToScout(t *testing.T) {
 	m.applyCommand(nil, "/mode relay")
 	m.commandBuffer = "model scout "
 	matches = m.matchingSlashCommands()
-	for _, model := range tagteam.AgyGemini36FlashModelChoices() {
+	for _, model := range tagteam.AgyGeminiCarbonModelChoices() {
 		want := "/model scout agy:" + model
 		found := false
 		for _, match := range matches {
@@ -379,7 +378,7 @@ func TestCommandPaletteCompletesModelArgumentAndAppliesSelection(t *testing.T) {
 		t.Fatalf("newModel() error = %v", err)
 	}
 	m.commandMode = true
-	m.targetChoices = []string{"claude:claude-sonnet-5", "codex:gpt-5.6-terra"}
+	m.targetChoices = []string{"claude:claude-sonnet-5-5", "codex:gpt-6.1-sol"}
 	m.commandBuffer = "model "
 	matches := m.matchingSlashCommands()
 	if len(matches) < 2 {
@@ -394,7 +393,7 @@ func TestCommandPaletteCompletesModelArgumentAndAppliesSelection(t *testing.T) {
 	if len(matches) != 2 {
 		t.Fatalf("worker target suggestions = %#v", matches)
 	}
-	want := "codex:gpt-5.6-terra"
+	want := "codex:gpt-6.1-sol"
 	found := false
 	for i, match := range matches {
 		if match.Name == "/model worker "+want {
@@ -492,7 +491,7 @@ func TestModeSwitchLoadsDefaultsAndRestoresEachModesTeam(t *testing.T) {
 	if err := m.setMode("adversarial"); err != nil {
 		t.Fatal(err)
 	}
-	if m.compose.EditorTarget != "codex:gpt-5.6-terra" || m.compose.ReviewerTarget != "claude:claude-opus-5-5" {
+	if m.compose.EditorTarget != "codex:gpt-6.1-sol" || m.compose.ReviewerTarget != "claude:claude-opus-5-5" {
 		t.Fatalf("adversarial defaults = coder:%q reviewer:%q", m.compose.EditorTarget, m.compose.ReviewerTarget)
 	}
 	m.compose.EditorTarget = "codex:custom-coder"

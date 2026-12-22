@@ -216,7 +216,7 @@ independently of its outcome:
       ],
       "fallbacks": ["claude:claude-sonnet-5-5", "grok:grok-4.7"],
       "rejected": [
-        {"agent": "gpt-terra", "reason": "job requires a reviewer outside the \"openai\" family"}
+        {"agent": "gpt-sol-61", "reason": "job requires a reviewer outside the \"openai\" family"}
       ]
     }
   ]
@@ -377,20 +377,20 @@ profiles must follow the remaining roster constraints.
 
 | Model family | Allowed roles |
 |---|---|
-| GPT-6.1 Sol, GPT-6 Astra / Sol, GPT-5.6 Sol / Terra, GPT-5.5, GPT-5.4 (non-mini) | supervisor, worker/coder, adversary, scout |
-| GPT-5.6 Luna, GPT-5.3 Spark-Codex | worker/coder or scout |
+| GPT-6.1 Sol, GPT-6 Astra / Sol | supervisor, worker/coder, adversary, scout |
 | Gemini (including `agy`) | scout only |
 | Grok 4.7 / 4.6 / 4.5 | monitored worker/coder or scout; never unattended supervisor |
-| Claude Fable 5.1, Opus 5.5 / 5, Sonnet 5.5 / 5 | read-only supervisor/adversary only; never worker/coder or scout |
+| Claude Fable 5.2, Opus 5.5, Sonnet 5.5, Haiku 5.5 | read-only supervisor/adversary only; never worker/coder or scout |
 
 The September 2026 refresh adds `codex:gpt-6-sol`,
 `claude:claude-opus-5-5`, `claude:claude-sonnet-5-5`, and `grok:grok-4.7`
 to the maintained picker and model catalog. The Codex adapter and built-in
 Sol fallbacks now select GPT-6 Sol; the Claude adapter selects Sonnet 5.5,
 the default supervisor selects Opus 5.5, and the Grok adapter selects 4.7.
-The newer [GPT-6.1 Sol](https://developers.openai.com/api/docs/models/gpt-6.1-sol)
-is also available as `codex:gpt-6.1-sol`; select it explicitly to use that tier.
-GPT-5.6 Terra remains the implementation default. Explicit older selections,
+[GPT-6.1 Sol](https://developers.openai.com/api/docs/models/gpt-6.1-sol)
+(`codex:gpt-6.1-sol`) is now the implementation default. On 2026-12-22 the
+roster dropped GPT before 6, Claude before 5.2 and Gemini outside the Gemini 4
+family. Explicit selections of removed models are still passed through, and
 configured overrides, role restrictions, and routing context budgets are
 preserved. The maintained IDs follow the official
 [GPT-6 Sol](https://developers.openai.com/api/docs/models/gpt-6-sol),
@@ -586,21 +586,22 @@ go run . --allow-dev-build "add OAuth login"
 
 ## Quick start
 
-Default run (supervisor mode, `codex:gpt-5.6-terra` worker and `claude:claude-opus-5-5` supervisor):
+Default run (supervisor mode, `codex:gpt-6.1-sol` worker and `claude:claude-opus-5-5` supervisor):
 
 ```bash
 tagteam "add OAuth login"
 # Equivalent explicit role spelling:
-tagteam run --worker codex:gpt-5.6-terra --supervisor claude:claude-opus-5-5 "add OAuth login"
+tagteam run --worker codex:gpt-6.1-sol --supervisor claude:claude-opus-5-5 "add OAuth login"
 ```
 
 > **Claude Code v2.1.280+ is required for Opus 5.5; v2.1.284+ for Sonnet 5.5.**
 > Tagteam passes the exact IDs `claude-opus-5-5` and `claude-sonnet-5-5` to
 > `claude --model`. Run `claude update` before using these models. Older builds
 > fail at the first Claude turn because `tagteam doctor` checks whether the
-> CLI is runnable, not whether it supports a particular model. An explicit
-> older target such as `--supervisor claude:claude-opus-5` remains available
-> when supported by your CLI and account. See the official
+> CLI is runnable, not whether it supports a particular model. Claude models before 5.2 were removed from the shared
+> roster and from the failover profile; an explicit older target such as
+> `--supervisor claude:claude-opus-5` is still passed through to your CLI, but
+> Tagteam no longer lists or maps it. See the official
 > [Claude Code model configuration](https://code.claude.com/docs/en/model-config).
 
 That's the whole thing — no flags, no config. From your repo root you just describe the change:
@@ -610,7 +611,7 @@ cd my-project
 tagteam "add a --json flag to the export command and cover it with a test"
 ```
 
-With no other options, `tagteam` uses the default supervisor mode: Claude Opus 5.5 writes a brief and reviews, while `codex:gpt-5.6-terra` implements. Findings loop back until the change passes review, tests fail, or the round limit is hit. If the Terra worker fails before changing the worktree, Tagteam retries with `codex:gpt-6-sol`; the `claude-failover` profile maps Opus review failures to `codex:gpt-6-sol`. Partial edits still require recovery arbitration or quarantine. Every brief, diff, review, and test run is written to the external state store, and the final verdict prints to the terminal. Run `tagteam status` during a run to see its phase, role, elapsed/idle time, diff summary, provider-lock queue context, and host-owned baseline-test activity. If a baseline command mutates the worktree, status attributes the failure to `tagteam-host` and lists the exact changed paths. Use `tagteam doctor` first if you're not sure your agent CLIs are set up.
+With no other options, `tagteam` uses the default supervisor mode: Claude Opus 5.5 writes a brief and reviews, while `codex:gpt-6.1-sol` implements. Findings loop back until the change passes review, tests fail, or the round limit is hit. If the Sol worker fails before changing the worktree, Tagteam retries with `codex:gpt-6-sol`; the `claude-failover` profile maps Opus review failures to `codex:gpt-6-sol`. Partial edits still require recovery arbitration or quarantine. Every brief, diff, review, and test run is written to the external state store, and the final verdict prints to the terminal. Run `tagteam status` during a run to see its phase, role, elapsed/idle time, diff summary, provider-lock queue context, and host-owned baseline-test activity. If a baseline command mutates the worktree, status attributes the failure to `tagteam-host` and lists the exact changed paths. Use `tagteam doctor` first if you're not sure your agent CLIs are set up.
 
 Supervisor mode slices work by default before the worker edits. The supervisor writes a bounded work plan, selects one package, and the worker implements only that package. Package estimates are capped at 80% of the per-invocation timeout; deferred packages do not block a normal one-package run, while `--auto-next-package` requires every planned package to fit that cap. If packages remain, `tagteam` stops after the selected package passes and reports the next packages unless `--auto-next-package` is set.
 
@@ -622,7 +623,7 @@ For a Claude-free supervisor run, choose explicit worker/supervisor adapters, ro
 
 ```bash
 tagteam \
-  --worker codex:gpt-5.6-terra \
+  --worker codex:gpt-6.1-sol \
   --supervisor codex:gpt-6-sol \
   -r 3 \
   -t "go test ./..." \
@@ -641,8 +642,8 @@ Supervisor and relay runs may perform one bounded orchestration adjustment befor
 Solo mode runs exactly one implementation agent and no reviewer. It is useful as a quick baseline for comparing cost, speed, and quality against supervisor, relay, or adversarial runs.
 
 ```bash
-tagteam --solo codex:gpt-5.6-terra "rename UserSvc to UserService"
-tagteam --mode solo --worker codex:gpt-5.6-terra -t "go test ./..." "make a small README edit"
+tagteam --solo codex:gpt-6.1-sol "rename UserSvc to UserService"
+tagteam --mode solo --worker codex:gpt-6.1-sol -t "go test ./..." "make a small README edit"
 ```
 
 > [!IMPORTANT]
@@ -666,7 +667,7 @@ The built-in relay profile uses a local Ollama Gemma scout through its OpenAI-co
 [profiles.relay]
 mode = "relay"
 scout = "openai-compatible:gemma4:latest"
-coder = "codex:gpt-5.6-terra"
+coder = "codex:gpt-6.1-sol"
 supervisor = "codex:gpt-6-sol"
 scout_mode = "recon"
 scout_retrieval = false
@@ -683,20 +684,20 @@ tagteam \
   --scout openai-compatible:gemma4:latest \
   --scout-mode recon \
   --post-scout-mode polish \
-  --coder codex:gpt-5.6-terra \
+  --coder codex:gpt-6.1-sol \
   --supervisor codex:gpt-6-sol \
   "refactor billing flow"
 ```
 
 In relay mode, legacy `-mc` selects the coder and `-ma` selects the supervisor. Scout modes are task-typed: `recon`, `lint`, `polish`, `tests`, or `risk`. Scout findings are advisory context only; only the supervisor review can fail a run with blocker/major findings.
 
-If Claude Code is already busy, use a non-Claude relay assignment rather than waiting on a contested role. With Ollama serving its OpenAI-compatible endpoint locally, use Gemma as the read-only scout, GPT-5.6 Terra as the coder, and GPT-5.6 Sol as the supervisor:
+If Claude Code is already busy, use a non-Claude relay assignment rather than waiting on a contested role. With Ollama serving its OpenAI-compatible endpoint locally, use Gemma as the read-only scout, GPT-6.1 Sol as the coder, and GPT-6 Sol as the supervisor:
 
 ```bash
 TAGTEAM_OPENAI_COMPATIBLE_BASE_URL=http://127.0.0.1:11434/v1 \
 tagteam --relay --no-scout-retrieval \
   --scout openai-compatible:gemma4:latest \
-  --coder codex:gpt-5.6-terra \
+  --coder codex:gpt-6.1-sol \
   --supervisor codex:gpt-6-sol \
   -t 'git diff --check' \
   "make a scoped documentation change"
@@ -735,10 +736,10 @@ For finer control, `loss_policy` can be configured per non-primary role: `block`
 The built-in `claude-failover` profile enables a small Claude-to-Codex fallback ladder for review/supervision failures:
 
 ```bash
-tagteam -P claude-failover --mode supervisor --worker codex:gpt-5.6-terra --supervisor claude:claude-opus-5-5 "fix the bug"
+tagteam -P claude-failover --mode supervisor --worker codex:gpt-6.1-sol --supervisor claude:claude-opus-5-5 "fix the bug"
 ```
 
-It maps the current Opus target to `codex:gpt-6-sol` and the current Sonnet target to `codex:gpt-5.6-terra`; compatibility aliases for older Claude CLI model names remain available. Target-specific fallbacks run before role-level fallback lists.
+It maps the current Opus target to `codex:gpt-6-sol` and the current Sonnet target to `codex:gpt-6.1-sol`; the bare `fable`, `opus`, `sonnet` and `haiku` aliases are mapped too. Target-specific fallbacks run before role-level fallback lists.
 
 </details>
 
@@ -748,7 +749,7 @@ Adversarial mode keeps implementation and independent audit/review explicitly se
 
 ```bash
 tagteam --mode adversarial \
-  -mc codex:gpt-5.6-terra \
+  -mc codex:gpt-6.1-sol \
   -ma claude:claude-opus-5-5 \
   -r 3 \
   -t "go test ./..." \
@@ -758,22 +759,22 @@ tagteam --mode adversarial \
 `--reviewer` is an adversarial-mode-flavored alias for `-ma`/`--supervisor`:
 
 ```bash
-tagteam --mode adversarial -mc codex:gpt-5.6-terra --reviewer claude:claude-opus-5-5 "audit the CLI cleanup"
+tagteam --mode adversarial -mc codex:gpt-6.1-sol --reviewer claude:claude-opus-5-5 "audit the CLI cleanup"
 ```
 
 Use Agy as a scout under the maintained operator roster:
 
 ```bash
-tagteam --relay --scout agy:gemini-3.6-flash-low --coder codex:gpt-5.6-terra --supervisor codex:gpt-6-sol "clean up the CLI help"
+tagteam --relay --scout agy:gemini-4-carbon-low --coder codex:gpt-6.1-sol --supervisor codex:gpt-6-sol "clean up the CLI help"
 ```
 
-The built-in `agy` default model is `gemini-3.8-flash-medium`. The Team builder and `/model` picker include the shared roster's Agy entries — the `gemini-3.8-flash-*` and `gemini-3.6-flash-*` low/medium/high tiers — and the maintained operator roster confines every Agy target to the scout slot.
+The built-in `agy` default model is `gemini-4-carbon-medium`. The Team builder and `/model` picker include the shared roster's Agy entries — the `gemini-4-neon-*`, `gemini-helium-*`, `gemini-4-hydrogen-*` and `gemini-4-carbon-*` tiers — and the maintained operator roster confines every Agy target to the scout slot.
 
 Set the default Agy tier for bare `agy` targets in configuration:
 
 ```toml
 [adapters.agy]
-default_model = "gemini-3.6-flash-medium"
+default_model = "gemini-4-carbon-medium"
 ```
 
 ### OpenAI-compatible reviewers
@@ -807,7 +808,7 @@ FEATHERLESS_API_KEY=your-key-here
 ```bash
 tagteam \
   --mode adversarial \
-  -mc codex:gpt-5.6-terra \
+  -mc codex:gpt-6.1-sol \
   -ma openai-compatible:openai/gpt-oss-120b \
   --show-review \
   "make a tiny README wording cleanup"
@@ -851,7 +852,7 @@ vibe-acp --version   # confirm the ACP adapter is on PATH
 ```bash
 tagteam \
   --mode adversarial \
-  -mc codex:gpt-5.6-terra \
+  -mc codex:gpt-6.1-sol \
   -ma mistral-acp \
   --show-review \
   "make a tiny README wording cleanup"
@@ -968,10 +969,10 @@ Profiles may override `mode`, `state_root`, `watchdog_timeout`, `scout`, `scout_
 ```toml
 [defaults]
 mode = "supervisor"
-worker = "codex:gpt-5.6-terra"
+worker = "codex:gpt-6.1-sol"
 supervisor = "claude:claude-opus-5-5"
-coder = "codex:gpt-5.6-terra"
-relay_coder = "codex:gpt-5.6-terra"
+coder = "codex:gpt-6.1-sol"
+relay_coder = "codex:gpt-6.1-sol"
 adversary = "claude:claude-opus-5-5"
 scout = "openai-compatible:gemma4:latest"
 scout_retrieval = false
@@ -995,11 +996,11 @@ supervisor = "replace_then_block"
 
 [profiles.claude-failover.fallbacks_by_target]
 "claude:claude-opus-5-5" = ["codex:gpt-6-sol"]
-"claude:claude-sonnet-5-5" = ["codex:gpt-5.6-terra"]
-"claude:haiku" = ["codex:gpt-5.6-terra"]
+"claude:claude-sonnet-5-5" = ["codex:gpt-6.1-sol"]
+"claude:haiku" = ["codex:gpt-6.1-sol"]
 
 [profiles.fast]
-coder = "codex:gpt-5.6-terra"
+coder = "codex:gpt-6.1-sol"
 adversary = "codex:gpt-6-sol"
 rounds = 1
 ```
@@ -1249,7 +1250,7 @@ Core keyboard affordances:
 - `m` opens the Team builder, where each role states whether it writes code or acts read-only
 - `/` opens a mode-aware command palette; `/model ` first selects a role and then its model, while `/profile `, `/mode `, `/codex-effort `, and `/claude-effort ` show valid values
 - `/team` opens the same Team builder; direct role-first commands such as `/model supervisor codex:gpt-6-sol` are also accepted
-- direct commands remain available, including `/supervisor codex:gpt-6-sol`, `/scout agy:gemini-3.6-flash-low`, `/allow-path internal/,README.md`, `/timeout 15m`, `/watchdog-timeout 5m`, `/lint go vet ./...`, `/watch latest`, and `/scout-retrieval off`. The watchdog is a soft telemetry threshold: it marks a still-running invocation as awaiting telemetry rather than cancelling it. `--timeout` remains the per-invocation limit and runs have a 60-minute total wall-time cap by default.
+- direct commands remain available, including `/supervisor codex:gpt-6-sol`, `/scout agy:gemini-4-carbon-low`, `/allow-path internal/,README.md`, `/timeout 15m`, `/watchdog-timeout 5m`, `/lint go vet ./...`, `/watch latest`, and `/scout-retrieval off`. The watchdog is a soft telemetry threshold: it marks a still-running invocation as awaiting telemetry rather than cancelling it. `--timeout` remains the per-invocation limit and runs have a 60-minute total wall-time cap by default.
 - `s` opens execution Settings
 - `u` opens recent runs
 - `r` refreshes
