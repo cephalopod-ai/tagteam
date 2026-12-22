@@ -31,10 +31,10 @@ When changing adapters:
 
 ## Pull requests
 
-Changes to `main` land through a pull request. The repository ruleset requires
-the Linux and macOS `Go checks` jobs, resolved review threads, and one code-owner
-approval. The sole-maintainer bypass is limited to pull requests; it does not
-permit direct pushes to `main`.
+Changes to `main` land through a pull request. Keep the branch up to date,
+pass both Linux and macOS `Go checks` jobs, and resolve review threads.
+`CODEOWNERS` routes review requests. The ruleset requires zero approvals
+and permits the author to merge once the checks pass.
 
 PRs should include:
 
