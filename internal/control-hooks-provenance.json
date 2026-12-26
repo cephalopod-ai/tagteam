@@ -1,7 +1,7 @@
 {
-  "producer_commit": "f4ad04e17cdd2791c0312cd5b81c2e487cb98c6d",
-  "producer_dirty": false,
-  "release": "fbe6830610304a981884569ec78293f39eac60888537816deb0aa9b320fae090",
+  "producer_commit": "3fdd0b45572191c394c59131aad392b0a4b46484",
+  "producer_dirty": true,
+  "release": "8f49ed1c8a24eb4fe51f4862801aeda2bcf557716eba06df6daf09dfb7742057",
   "schema": 1,
   "source": "e3742526/control-hooks"
 }

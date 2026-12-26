@@ -179,7 +179,7 @@ func LookupAdapter(id string) (Adapter, bool) {
 
 // LookupModel returns the model with the given id.
 func LookupModel(id string) (Model, bool) {
-	for _, model := range MustLoad().Models {
+	for _, model := range availableModels() {
 		if model.ID == id {
 			return model, true
 		}
@@ -201,7 +201,7 @@ func (m Model) CanonicalModelID() string {
 // caller can distinguish "roster-backed" from "configuration-only".
 func MaintainedModelsFor(adapterID string) []string {
 	var models []string
-	for _, model := range MustLoad().Models {
+	for _, model := range availableModels() {
 		if !model.Maintained {
 			continue
 		}
@@ -220,7 +220,7 @@ func MaintainedModelsFor(adapterID string) []string {
 // composes panels as "adapter/model"; both read the same roster through sep.
 func MaintainedTargets(sep string) []string {
 	var targets []string
-	for _, model := range MustLoad().Models {
+	for _, model := range availableModels() {
 		if !model.Maintained {
 			continue
 		}
@@ -241,7 +241,7 @@ func SeriesModels(series string) []string {
 		tier int
 	}
 	var entries []entry
-	for _, model := range MustLoad().Models {
+	for _, model := range availableModels() {
 		if model.Series != series {
 			continue
 		}

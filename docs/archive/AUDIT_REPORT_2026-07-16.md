@@ -431,7 +431,7 @@ chmod failure and a restrictive-umask/supported-platform success path.
 metadata identifies a dirty Go 1.26.5 build from commit `9ec431b`, while the
 audited source is `28cb102`; it reports version
 `0.1.4-local.9ec431b-patched`. The tracked `bin/run-tui.command` changes to the
-absolute path `/Users/eric/Documents/team-cli` before executing that binary.
+absolute path `<HOME>/Documents/team-cli` before executing that binary.
 Neither file participates in GoReleaser. Historical binary blobs dominate the
 repository's 32.76 MiB pack.
 
