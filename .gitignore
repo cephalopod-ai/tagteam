@@ -19,3 +19,15 @@ tribunal-spec.md
 docs/polish/
 docs/STRUCTURE_COMPLIANCE.md
 docs/DOCUMENTATION_INVENTORY.md
+
+# Local audit report & non-critical privacy/hygiene ignores
+PUBLIC_RELEASE_AUDIT_REPORT.md
+._*
+.env.local
+.env.*.local
+.claude/
+.codex/
+.cursor/
+.gemini/
+.antigravity/
+.muninn/

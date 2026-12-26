@@ -74,6 +74,7 @@ func TestCatalogLoadsAndExposesMaintainedRoster(t *testing.T) {
 	}
 	for _, want := range []string{
 		"gpt-6-astra", "gpt-6-sol", "gpt-6.1-sol", "claude-fable-5-2", "claude-sonnet-5-5",
+		"claude-opus-5-6", "claude-sonnet-5-6",
 		"claude-opus-5-5", "claude-haiku-5-5", "grok-4.7", "grok-4.6", "gemini-4-neon-medium",
 		"gemini-helium-xhigh", "gemini-4-hydrogen-low", "gemini-4-carbon-high",
 	} {
@@ -111,7 +112,9 @@ func TestSeptemberRefreshPreservesWireIDsAndLimits(t *testing.T) {
 	}{
 		{"gpt-6-sol", "gpt-6-sol", "codex", 1050000, 128000},
 		{"gpt-6.1-sol", "gpt-6.1-sol", "codex", 1050000, 128000},
+		{"claude-sonnet-5-6", "claude-sonnet-5.6", "claude", 1000000, 128000},
 		{"claude-sonnet-5-5", "claude-sonnet-5.5", "claude", 1000000, 128000},
+		{"claude-opus-5-6", "claude-opus-5.6", "claude", 1000000, 128000},
 		{"claude-opus-5-5", "claude-opus-5.5", "claude", 1000000, 128000},
 		{"claude-fable-5-2", "claude-fable-5.2", "claude", 1000000, 128000},
 		{"claude-haiku-5-5", "claude-haiku-5.5", "claude", 1000000, 128000},

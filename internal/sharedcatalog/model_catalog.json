@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "contract_version": "0.5.0",
-  "updated": "2026-09-30",
+  "updated": "2026-12-26",
   "source_repo": "e3742526/control-hooks",
   "source_path": "shared/model-catalog/model_catalog.json",
   "notes": "Canonical, language-neutral roster of the coding-agent adapters and model IDs the fleet maintains. Consumers vendor this file byte-identically (see shared/README.md). Entries are maintained labels, not entitlement claims: a listed model is not proof the logged-in account can reach it, and live provider discovery wins wherever an adapter exposes one. context_window and max_output carry the provider contract limit and are kept equal to control_hooks.dispatch.catalog; they are NOT routing priors — a consumer that deliberately budgets a role below the contract limit (tagteam's agent roster, for one) keeps that number in its own config.",
@@ -144,28 +144,28 @@
       "notes": "Most capable tier. Limits and price verified 2026-12-22: https://platform.claude.com/docs/en/about-claude/models/overview"
     },
     {
-      "id": "claude-opus-5-5",
-      "canonical_id": "claude-opus-5.5",
+      "id": "claude-opus-5-6",
+      "canonical_id": "claude-opus-5.6",
       "family": "anthropic",
       "adapters": ["claude"],
-      "series": "claude-opus-5.5",
+      "series": "claude-opus-5.6",
       "context_window": 1000000,
       "max_output": 128000,
       "reasoning": true,
       "maintained": true,
-      "notes": "Read-only review tier. Requires Claude Code 2.1.280 or later. Limits verified 2026-09-30: https://platform.claude.com/docs/en/models/opus-5-5/overview"
+      "notes": "Read-only review tier. Requires Claude Code 2.1.354 or later. https://platform.claude.com/docs/en/models/opus-5-6/overview"
     },
     {
-      "id": "claude-sonnet-5-5",
-      "canonical_id": "claude-sonnet-5.5",
+      "id": "claude-sonnet-5-6",
+      "canonical_id": "claude-sonnet-5.6",
       "family": "anthropic",
       "adapters": ["claude"],
-      "series": "claude-sonnet-5.5",
+      "series": "claude-sonnet-5.6",
       "context_window": 1000000,
       "max_output": 128000,
       "reasoning": true,
       "maintained": true,
-      "notes": "Read-only review tier. Requires Claude Code 2.1.284 or later. Limits verified 2026-09-30: https://platform.claude.com/docs/en/models/sonnet-5-5/overview"
+      "notes": "Read-only review tier. Requires Claude Code 2.1.354 or later. https://platform.claude.com/docs/en/models/sonnet-5-6/overview"
     },
     {
       "id": "claude-haiku-5-5",
@@ -374,6 +374,80 @@
       "effort_tier": "low",
       "context_window": 1048576,
       "max_output": 65536,
+      "reasoning": true,
+      "maintained": true
+    },
+    {
+      "id": "claude-opus-5-5",
+      "canonical_id": "claude-opus-5.5",
+      "family": "anthropic",
+      "adapters": ["claude"],
+      "series": "claude-opus-5.5",
+      "context_window": 1000000,
+      "max_output": 128000,
+      "reasoning": true,
+      "maintained": true,
+      "notes": "Read-only review tier. Requires Claude Code 2.1.280 or later. Limits verified 2026-09-30: https://platform.claude.com/docs/en/models/opus-5-5/overview"
+    },
+    {
+      "id": "claude-sonnet-5-5",
+      "canonical_id": "claude-sonnet-5.5",
+      "family": "anthropic",
+      "adapters": ["claude"],
+      "series": "claude-sonnet-5.5",
+      "context_window": 1000000,
+      "max_output": 128000,
+      "reasoning": true,
+      "maintained": true,
+      "notes": "Read-only review tier. Requires Claude Code 2.1.284 or later. Limits verified 2026-09-30: https://platform.claude.com/docs/en/models/sonnet-5-5/overview"
+    },
+    {
+      "id": "gpt-6-luna",
+      "family": "openai",
+      "adapters": ["codex"],
+      "series": "gpt-6",
+      "context_window": 1050000,
+      "max_output": 128000,
+      "reasoning": true,
+      "maintained": true
+    },
+    {
+      "id": "gpt-6.1-terra",
+      "family": "openai",
+      "adapters": ["codex"],
+      "series": "gpt-6.1",
+      "context_window": 1050000,
+      "max_output": 128000,
+      "reasoning": true,
+      "maintained": true
+    },
+    {
+      "id": "gpt-6.2-astra",
+      "family": "openai",
+      "adapters": ["codex"],
+      "series": "gpt-6.2",
+      "context_window": 1050000,
+      "max_output": 128000,
+      "reasoning": true,
+      "maintained": true
+    },
+    {
+      "id": "gpt-6.2-sol",
+      "family": "openai",
+      "adapters": ["codex"],
+      "series": "gpt-6.2",
+      "context_window": 1050000,
+      "max_output": 128000,
+      "reasoning": true,
+      "maintained": true
+    },
+    {
+      "id": "gpt-6.3-astra",
+      "family": "openai",
+      "adapters": ["codex"],
+      "series": "gpt-6.3",
+      "context_window": 1050000,
+      "max_output": 128000,
       "reasoning": true,
       "maintained": true
     }
